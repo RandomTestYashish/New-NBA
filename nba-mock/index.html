@@ -109,12 +109,24 @@ button { font: inherit; color: inherit; }
 .trim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
 /* Stacked dash layers share one head; shorter layers overlap near the head, so the tail fades out */
 .trim rect { fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round; }
-.trim .seg {
-  opacity: .24; stroke-dashoffset: 999;
-  animation-duration: 2.4s; animation-timing-function: cubic-bezier(.45,0,.35,1);
-  animation-delay: 3s; animation-iteration-count: 3; animation-fill-mode: both;
+.trim { opacity: 0; }
+.trim, .trim .seg {
+  animation-duration: 2.6s; animation-delay: 3s; animation-iteration-count: 3; animation-fill-mode: both;
 }
-.trim .seg.blur { filter: blur(1.2px); }
+.trim { animation-name: trim-fade; animation-timing-function: linear; }
+@keyframes trim-fade { 0% { opacity: 0; } 14% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+.trim .seg { opacity: .12; stroke-dashoffset: 999; animation-timing-function: cubic-bezier(.4,0,.3,1); }
+.trim .seg.head { opacity: .3; }
+.trim .seg.blur { filter: blur(1.6px); }
+
+/* Soft shimmer across the label */
+.shim {
+  background: linear-gradient(100deg, var(--c) 0%, var(--c) 38%, #df6a70 50%, var(--c) 62%, var(--c) 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: shimmer 3.6s cubic-bezier(.45,0,.25,1) 1s infinite;
+}
+@keyframes shimmer { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
 .trim .still { display: none; }
 .nba-h p.has-pulse { display: flex; align-items: center; gap: 8px; }
 .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
@@ -127,7 +139,8 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .nba { animation: none; } .tabs-ink { transition: none; }
   .pulse::before, .pulse::after { animation: none; opacity: 0; }
-  .trim .seg { display: none; } .trim .still { display: inline; }
+  .trim { animation: none; opacity: 1; } .trim .seg { display: none; } .trim .still { display: inline; }
+  .shim { animation: none; background: none; color: inherit; -webkit-text-fill-color: currentColor; }
 }
 .nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
 .nba-h p { flex: 1; margin: 0; font: 500 12px/1.2 "Inter", sans-serif; }
@@ -458,16 +471,18 @@ function moveInk() {
   $('tabsInk').style.left = (on.offsetLeft - $('tabsRow').scrollLeft + 16) + 'px';
 }
 
-// Trim-path stroke with a faded tail. Path length is normalised to 100.
-// Each layer is a dash of length L whose head travels 0 -> 100 + TAIL; layers stack at the head.
-const TAIL = 64, LAYERS = [8, 16, 24, 32, 40, 48, 56, 64];
+// Trim-path stroke with a faded tail. Path length is normalised to 100 and the dash pattern
+// repeats every 100, so the stroke wraps around the closed card outline without a seam.
+// The head travels from START to END (more than one lap), so it starts and ends at different points.
+const START = 18, END = START + 132;           // starts on the top edge, finishes on the bottom-right
+const LAYERS = [4, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72]; // shorter layers stack at the head
 (function trimKeyframes() {
   const css = LAYERS.map(L =>
-    `@keyframes trim-${L} { from { stroke-dashoffset: ${L}; } to { stroke-dashoffset: ${L - (100 + TAIL)}; } }`).join('\n');
+    `@keyframes trim-${L} { from { stroke-dashoffset: ${L - START}; } to { stroke-dashoffset: ${L - END}; } }`).join('\n');
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
-  + LAYERS.map(L => `<rect class="seg${L > 40 ? ' blur' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} 300;animation-name:trim-${L}"></rect>`).join('')
+  + LAYERS.map(L => `<rect class="seg${L === 4 ? ' head' : ''}${L > 36 ? ' blur' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} ${100 - L};animation-name:trim-${L}"></rect>`).join('')
   + '<rect class="still" x="0" y="0" width="100%" height="100%" rx="20" ry="20"></rect></svg>';
 
 function tileHTML(t) {
@@ -485,7 +500,7 @@ function ctasHTML(ctas) {
 }
 function cardHTML(c) {
   const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
-  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${urgent ? '<span class="pulse" aria-hidden="true"></span>' : ''}${esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${urgent ? `<span class="pulse" aria-hidden="true"></span><span class="shim" style="--c:${HEAD[c.head[1]]}">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
