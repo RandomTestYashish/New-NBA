@@ -118,7 +118,6 @@ button { font: inherit; color: inherit; }
 @keyframes trim-fade { 0% { opacity: 0; } 8% { opacity: 1; } 40% { opacity: 1; } 56.5%, 100% { opacity: 0; } }
 .trim .seg { opacity: .12; stroke-dashoffset: 999; animation-timing-function: cubic-bezier(.4,0,.3,1); }
 .trim .seg.head { opacity: .3; }
-.trim .seg.blur { filter: blur(1.6px); }
 
 /* Soft shimmer across the label */
 .shim {
@@ -483,7 +482,7 @@ const LAYERS = [4, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72]; // shorter la
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
-  + LAYERS.map(L => `<rect class="seg${L === 4 ? ' head' : ''}${L > 36 ? ' blur' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} ${100 - L};animation-name:trim-${L}"></rect>`).join('')
+  + LAYERS.map(L => `<rect class="seg${L === 4 ? ' head' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} ${100 - L};animation-name:trim-${L}"></rect>`).join('')
   + '<rect class="still" x="0" y="0" width="100%" height="100%" rx="20" ry="20"></rect></svg>';
 
 function tileHTML(t) {
