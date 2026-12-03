@@ -110,11 +110,12 @@ button { font: inherit; color: inherit; }
 /* Stacked dash layers share one head; shorter layers overlap near the head, so the tail fades out */
 .trim rect { fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round; }
 .trim { opacity: 0; }
+/* One cycle = 2.6s lap + 2s pause (lap ends at 56.5% of 4.6s). Starts right away, 3 laps. */
 .trim, .trim .seg {
-  animation-duration: 2.6s; animation-delay: 3s; animation-iteration-count: 3; animation-fill-mode: both;
+  animation-duration: 4.6s; animation-delay: .3s; animation-iteration-count: 3; animation-fill-mode: both;
 }
 .trim { animation-name: trim-fade; animation-timing-function: linear; }
-@keyframes trim-fade { 0% { opacity: 0; } 14% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes trim-fade { 0% { opacity: 0; } 8% { opacity: 1; } 40% { opacity: 1; } 56.5%, 100% { opacity: 0; } }
 .trim .seg { opacity: .12; stroke-dashoffset: 999; animation-timing-function: cubic-bezier(.4,0,.3,1); }
 .trim .seg.head { opacity: .3; }
 .trim .seg.blur { filter: blur(1.6px); }
@@ -478,7 +479,7 @@ const START = 18, END = START + 132;           // starts on the top edge, finish
 const LAYERS = [4, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72]; // shorter layers stack at the head
 (function trimKeyframes() {
   const css = LAYERS.map(L =>
-    `@keyframes trim-${L} { from { stroke-dashoffset: ${L - START}; } to { stroke-dashoffset: ${L - END}; } }`).join('\n');
+    `@keyframes trim-${L} { 0% { stroke-dashoffset: ${L - START}; } 56.5%, 100% { stroke-dashoffset: ${L - END}; } }`).join('\n');
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
