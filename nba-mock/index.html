@@ -103,7 +103,26 @@ button { font: inherit; color: inherit; }
 /* NBA card at phone scale (Figma page cards x 1.47) */
 .nba { background: #fff; border: 1px solid #e6e8ec; border-radius: 20px; padding: 0 10px 10px; animation: nba-in .28s ease both; }
 @keyframes nba-in { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .nba { animation: none; } .tabs-ink { transition: none; } }
+/* New version: "Needs attention now" cards get a ripple before the label and a stroke that comes and goes */
+.nba.urgent { position: relative; --urgent: #a80e14; }
+.nba.urgent::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 20px; pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--urgent); opacity: 0; animation: stroke-pulse 2.4s ease-in-out .3s infinite;
+}
+@keyframes stroke-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.nba-h p.has-pulse { display: flex; align-items: center; gap: 8px; }
+.pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.pulse::before, .pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor;
+  animation: ripple 1.8s cubic-bezier(.2,.6,.4,1) infinite;
+}
+.pulse::after { animation-delay: .9s; }
+@keyframes ripple { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nba { animation: none; } .tabs-ink { transition: none; }
+  .pulse::before, .pulse::after { animation: none; opacity: 0; }
+  .nba.urgent::after { animation: none; opacity: 1; }
+}
 .nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
 .nba-h p { flex: 1; margin: 0; font: 500 12px/1.2 "Inter", sans-serif; }
 .nba-x { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 14px; }
@@ -447,14 +466,15 @@ function ctasHTML(ctas) {
     + `<span class="spacer"></span><img class="more" src="${A}more-default.svg" alt="">`;
 }
 function cardHTML(c) {
-  const head = `<div class="nba-h"><p style="color:${HEAD[c.head[1]]}">${esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
+  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${urgent ? '<span class="pulse" aria-hidden="true"></span>' : ''}${esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
       <div class="ctas">${ctasHTML(c.ctas)}</div>
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
   }
-  return `<div class="nba">${head}<div class="ac" style="background:${BG[c.type]}">
+  return `<div class="nba${urgent ? " urgent" : ""}">${head}<div class="ac" style="background:${BG[c.type]}">
     <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
 }
