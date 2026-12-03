@@ -108,7 +108,7 @@ button { font: inherit; color: inherit; }
 /* Trim path: the stroke draws around the card, then trims away from its start */
 .trim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
 /* Stacked dash layers share one head; shorter layers overlap near the head, so the tail fades out */
-.trim rect { fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round; }
+.trim rect { fill: none; stroke: var(--urgent); stroke-width: 1; stroke-linecap: round; }
 .trim { opacity: 0; }
 /* One cycle = 2.6s lap + 2s pause (lap ends at 56.5% of 4.6s). Starts right away, 3 laps. */
 .trim, .trim .seg {
@@ -116,8 +116,8 @@ button { font: inherit; color: inherit; }
 }
 .trim { animation-name: trim-fade; animation-timing-function: linear; }
 @keyframes trim-fade { 0% { opacity: 0; } 8% { opacity: 1; } 40% { opacity: 1; } 56.5%, 100% { opacity: 0; } }
-.trim .seg { opacity: .12; stroke-dashoffset: 999; animation-timing-function: cubic-bezier(.4,0,.3,1); }
-.trim .seg.head { opacity: .3; }
+.trim .seg { opacity: .055; stroke-dashoffset: 999; animation-timing-function: cubic-bezier(.4,0,.3,1); }
+.trim .seg.head { opacity: .14; }
 
 /* Soft shimmer across the label */
 .shim {
