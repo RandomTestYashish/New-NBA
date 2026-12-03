@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="8.67291" height="7.22852" viewBox="0 0 8.67291 7.22852" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 1410090247">
+<path id="Vector" d="M1.23605 7.0229L2.17517 6.08166" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Rectangle 34624503" d="M8.46728 0.20562H0.205602V6.00644H5.37767H6.23759L6.26532 3.06518H8.46728V2.14499V0.20562Z" fill="url(#paint0_linear_0_62)" fill-opacity="0.2"/>
+<path id="Rectangle 34624504" d="M5.37769 6.00644H0.891011C0.512479 6.00644 0.205618 5.69958 0.205618 5.32105L0.205618 0.891011C0.205618 0.512479 0.512479 0.205618 0.891011 0.205618H7.7819C8.16043 0.205618 8.46729 0.512479 8.46729 0.891011V2.14498" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Rectangle 4461" d="M7.78175 2.98557C8.16028 2.98557 8.46715 3.29243 8.46714 3.67097L8.46711 6.20906C8.4671 6.58759 8.16024 6.89445 7.78171 6.89445L6.96518 6.89445C6.58665 6.89445 6.27979 6.58758 6.27979 6.20904L6.27982 3.67095C6.27983 3.29242 6.58669 2.98557 6.96522 2.98557L7.78175 2.98557Z" fill="white" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<g id="Group 1597880591">
+<path id="Vector_2" d="M7.24228 5.87618C7.24228 5.80422 7.30062 5.74589 7.37258 5.74589C7.44454 5.74589 7.50287 5.80422 7.50287 5.87618C7.50287 5.94814 7.44454 6.00647 7.37258 6.00647C7.30062 6.00647 7.24228 5.94814 7.24228 5.87618Z" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_3" d="M7.71003 4.16002L7.71003 4.15524" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_4" d="M7.02675 4.16002L7.02675 4.15524" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_5" d="M7.02675 4.82845L7.02675 4.82368" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+<path id="Vector_6" d="M7.71003 4.82845L7.71003 4.82368" stroke-width="0.411236" stroke-linecap="round" stroke-linejoin="round" stroke="black"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_62" x1="8.26307" y1="0.20562" x2="-0.12038" y2="6.41571" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="#666464"/>
+</linearGradient>
+</defs>
+</svg>

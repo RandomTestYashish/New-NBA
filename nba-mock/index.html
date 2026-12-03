@@ -1,0 +1,519 @@
+<title>NBA Home Mock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,700&display=swap">
+<style>
+/* Layout: review stage. Phone (375x812) sits in the centre column, filter panel docks on the right. */
+:root {
+  --stage: #e9ebef;
+  --panel: #ffffff;
+  --panel-line: #dfe2e8;
+  --ink: #111318;
+  --ink-2: #5b6068;
+  --chip: #f1f2f5;
+  --chip-on: #1f2328;
+  --chip-on-ink: #ffffff;
+  --focus: #075ee8;
+  --phone-edge: #c9cdd4;
+  --display: "Geist", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stage: #141518; --panel: #1d1f23; --panel-line: #2e3137; --ink: #f2f3f5; --ink-2: #a3a8b0;
+    --chip: #2a2d32; --chip-on: #f2f3f5; --chip-on-ink: #141518; --focus: #6aa2ff; --phone-edge: #3a3d43;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --stage: #141518; --panel: #1d1f23; --panel-line: #2e3137; --ink: #f2f3f5; --ink-2: #a3a8b0;
+  --chip: #2a2d32; --chip-on: #f2f3f5; --chip-on-ink: #141518; --focus: #6aa2ff; --phone-edge: #3a3d43;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--stage); color: var(--ink); font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px;
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.stage {
+  display: grid; grid-template-columns: minmax(0,1fr) 375px minmax(0,1fr);
+  gap: 32px; align-items: start; max-width: 1280px; margin: 0 auto;
+}
+.phone-col { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.panel-col { grid-column: 3; min-width: 0; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
+.size-tag { font: 500 12px/1 var(--body); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+
+@media (max-width: 1100px) {
+  .stage { grid-template-columns: 375px minmax(0, 360px); justify-content: center; }
+  .phone-col { grid-column: 1; } .panel-col { grid-column: 2; }
+}
+@media (max-width: 780px) {
+  .stage { grid-template-columns: minmax(0,1fr); }
+  .phone-col, .panel-col { grid-column: 1; }
+  .panel-col { position: static; order: -1; }
+}
+
+/* ---------- Phone (fixed light rendering of the Figma screen) ---------- */
+.phone-fit { width: 375px; max-width: 100%; }
+.phone {
+  width: 375px; height: 812px; background: #fff; border-radius: 44px; overflow: hidden; position: relative;
+  box-shadow: 0 0 0 1px var(--phone-edge), 0 24px 60px rgba(10,12,16,.18);
+  transform-origin: top left; color: #000; font-family: "Inter", system-ui, sans-serif;
+}
+.screen { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+
+.statusbar { position: sticky; top: 0; height: 44px; background: #fff; z-index: 5; }
+.statusbar img { position: absolute; display: block; }
+.sb-time { left: 17px; top: 18.4px; width: 28.4px; height: 11.1px; }
+.sb-cell { left: 288px; top: 17.7px; width: 17px; height: 10.7px; }
+.sb-wifi { left: 310px; top: 17.3px; width: 15.3px; height: 11px; }
+.sb-batt { left: 330.3px; top: 17.3px; width: 24.4px; height: 11.3px; }
+
+.topnav { height: 69px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 20px; }
+.topnav .menu { width: 32px; height: 32px; display: block; margin-left: 3.5px; }
+.topnav .right { display: flex; align-items: center; gap: 4px; }
+.topnav .search { width: 40px; height: 40px; padding: 4px; }
+.topnav .search span { display: block; width: 32px; height: 32px; padding: 2.67px; }
+.topnav .search img, .topnav .append { display: block; width: 100%; height: 100%; }
+.topnav .append { width: 100px; height: 40px; object-fit: contain; }
+
+.tabs { position: relative; height: 123px; }
+.tabs-row { display: flex; gap: 16px; padding: 12px 16px 0; overflow-x: auto; scrollbar-width: none; height: 122px; }
+.tabs-row::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; gap: 14px; background: none; border: 0; padding: 0; cursor: pointer; }
+.tab-box { width: 64px; height: 64px; border-radius: 15px; background: #f3f4f7; display: grid; place-items: center; position: relative; }
+.tab.on .tab-box { box-shadow: inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
+.tab-box img { width: 26.7px; height: 26.7px; display: block; object-fit: contain; }
+.tab-label { font: 400 12px/14px "Inter", sans-serif; color: #000; white-space: nowrap; }
+.tab.on .tab-label { font-weight: 700; }
+.tabs-rule { position: absolute; left: 1.5px; right: 2.5px; bottom: 0; height: 1px; background: #e8eaee; }
+.tabs-ink { position: absolute; left: 32px; bottom: 0; width: 32px; height: 2px; border-radius: 30px; background: linear-gradient(#fc5252, #e32121); transition: left .2s ease; }
+
+.nba-slot { padding: 16px 16px 0; min-height: 0; }
+.nba-restore { width: 100%; height: 44px; border: 1px dashed #cdd3dd; border-radius: 20px; background: #fafbfc; color: #5b6068; font: 500 12px "Inter", sans-serif; cursor: pointer; }
+
+/* NBA card at phone scale (Figma page cards x 1.47) */
+.nba { background: #fff; border: 1px solid #e6e8ec; border-radius: 20px; padding: 0 10px 10px; animation: nba-in .28s ease both; }
+@keyframes nba-in { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .nba { animation: none; } .tabs-ink { transition: none; } }
+.nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
+.nba-h p { flex: 1; margin: 0; font: 500 12px/1.2 "Inter", sans-serif; }
+.nba-x { width: 28px; height: 28px; display: grid; place-items: center; border: 0; background: none; padding: 0; cursor: pointer; border-radius: 14px; }
+.nba-x img { width: 14px; height: 14px; display: block; }
+.ac { border-radius: 14px; padding: 15px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; }
+.ac-c { display: flex; gap: 10px; align-items: flex-start; }
+.tile { width: 36px; height: 36px; border-radius: 10px; flex: none; display: grid; place-items: center; overflow: hidden; position: relative; }
+.tile.bordered { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.06); }
+.tile > img.fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tile > img.cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile > img.glyph { width: 18px; height: 18px; display: block; }
+.txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.t1 { margin: 0; font: 600 12px/16px "Inter", sans-serif; color: #1f2328; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t2 { margin: 0; font: 400 11px/14px "Inter", sans-serif; color: #5b6068; }
+.ctas { display: flex; gap: 8px; align-items: center; }
+.btn { height: 30px; border-radius: 15px; padding: 0 12px; border: 0; display: inline-flex; align-items: center; font: 600 12px "Inter", sans-serif; white-space: nowrap; cursor: pointer; }
+.btn.dark { background: #1f2328; color: #fff; }
+.btn.red { background: #a80e14; color: #fff; }
+.btn.soft { background: #e4e6ea; color: #1f2328; }
+.btn.plain { background: none; color: #1f2328; padding: 0 10px 0 0; }
+.btn.outline { background: #fff; color: #a80e14; box-shadow: inset 0 0 0 1px #a80e14; padding: 0 11px; font-weight: 500; }
+.lnk { height: 30px; padding: 0 10px; border: 0; background: none; font: 500 12px "Inter", sans-serif; color: #3f444b; white-space: nowrap; cursor: pointer; }
+.lnk.strong { font-weight: 600; color: #1f2328; }
+.spacer { flex: 1; }
+.more { width: 28px; height: 30px; display: block; flex: none; }
+.ac.creative { height: 108px; padding: 15px 12px 15px 15px; justify-content: space-between; gap: 0; }
+.creative .ctx { display: flex; flex-direction: column; gap: 4px; padding-right: 98px; position: relative; z-index: 1; }
+.creative .t1 { font-weight: 700; line-height: 15px; white-space: normal; }
+.creative .t2 { line-height: 13px; }
+.creative .ctas { position: relative; z-index: 1; }
+.creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
+.creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
+
+.sec-title { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 16px; height: 16px; }
+.sec-title p { margin: 0; font: 700 11px/12px "Inter", sans-serif; letter-spacing: 1.76px; text-transform: uppercase; color: #3e4146; }
+.sec-title a { font: 500 14px/18px "Inter", sans-serif; color: #075ee8; text-decoration: none; margin-top: -3px; }
+
+.services { display: flex; gap: 5px; padding: 11px 16px 0; overflow-x: auto; scrollbar-width: none; }
+.services::-webkit-scrollbar { display: none; }
+.svc { flex: 0 0 149px; height: 64px; border-radius: 100px; position: relative; border: 1px solid #e6e9ef; background: linear-gradient(#fff, #f5f5f5); }
+.svc img.av { position: absolute; left: 7px; top: 7px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.svc .a { position: absolute; left: 63px; top: 14px; font: 700 12px/18px "Inter", sans-serif; color: #000; }
+.svc .b { position: absolute; left: 63px; top: 32px; font: 400 12px/18px "Inter", sans-serif; color: #656565; display: flex; align-items: center; }
+.svc .b img { width: 12px; height: 12px; display: block; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 103px); gap: 16px 17px; padding: 16px 15.5px 40px; }
+.pt { height: 112px; border-radius: 16px; border: 1px solid #e6e9ef; background: linear-gradient(#fff, #f5f5f5); position: relative; overflow: hidden; }
+.pt.open { overflow: visible; }
+.pt .lb { position: absolute; left: 0; right: 0; top: 15px; text-align: center; font: 600 12px/14px "Inter", sans-serif; color: #000; z-index: 1; white-space: pre-line; }
+.pt img { position: absolute; display: block; max-width: none; }
+.pt .crop { position: absolute; overflow: hidden; }
+.pt .crop img { position: absolute; }
+.cliptag { position: absolute; left: 50%; top: -5px; transform: translateX(-50%); display: flex; height: 16px; z-index: 2; }
+.cliptag img { position: static; width: 16px; height: 16px; }
+.cliptag span { height: 16px; padding: 0 2px; display: flex; align-items: center; background: linear-gradient(0deg, #000, #2d2b2b); color: #fff; font: italic 700 11px/14px "Inter", sans-serif; white-space: nowrap; }
+
+/* ---------- Filter panel ---------- */
+.panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+.panel h1 { margin: 0; font: 700 20px/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.panel .sub { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
+.fgroup { display: flex; flex-direction: column; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.fgroup legend, .flabel { font: 600 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); padding: 0; margin-bottom: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 0; background: var(--chip); color: var(--ink); border-radius: 999px; padding: 7px 12px; font: 500 13px/1 var(--body); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip .n { font-variant-numeric: tabular-nums; opacity: .6; font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-ink); }
+.chip[aria-pressed="true"] .n { opacity: .75; }
+.chip:disabled { opacity: .4; cursor: default; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; margin: 0 -6px; padding: 0 6px; }
+.item { display: grid; grid-template-columns: 8px minmax(0,1fr) auto; gap: 10px; align-items: center; text-align: left; border: 0; background: none; border-radius: 10px; padding: 9px 10px; cursor: pointer; }
+.item:hover { background: var(--chip); }
+.item[aria-checked="true"] { background: var(--chip); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.item .it { min-width: 0; }
+.item .h { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+.item .m { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item .cat { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.empty { color: var(--ink-2); font-size: 13px; padding: 8px 0; }
+.foot { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-top: 1px solid var(--panel-line); padding-top: 16px; }
+.step { display: flex; gap: 6px; }
+.sq { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--panel-line); background: none; cursor: pointer; font-size: 16px; }
+.pos { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.toggle input { width: 16px; height: 16px; accent-color: var(--chip-on); }
+</style>
+
+<div class="stage">
+  <div class="phone-col">
+    <div class="phone-fit" id="phoneFit">
+      <div class="phone" id="phone" role="img" aria-label="Airtel home screen with the selected Next Best Action card">
+        <div class="screen">
+          <div class="statusbar">
+            <img class="sb-time" src="assets/sb-time.svg" alt="">
+            <img class="sb-cell" src="assets/sb-cell.svg" alt="">
+            <img class="sb-wifi" src="assets/sb-wifi.svg" alt="">
+            <img class="sb-batt" src="assets/sb-battery.svg" alt="">
+          </div>
+          <div class="topnav">
+            <img class="menu" src="assets/menu.svg" alt="">
+            <div class="right">
+              <div class="search"><span><img src="assets/nav-search.svg" alt=""></span></div>
+              <img class="append" src="assets/nav-append.png" alt="">
+            </div>
+          </div>
+          <div class="tabs">
+            <div class="tabs-row" id="tabsRow"></div>
+            <div class="tabs-rule"></div>
+            <div class="tabs-ink" id="tabsInk"></div>
+          </div>
+          <div class="nba-slot" id="slot"></div>
+          <div style="height:27px"></div>
+          <div class="sec-title"><p>My services</p></div>
+          <div class="services">
+            <div class="svc"><img class="av" src="assets/svc-prepaid.png" alt=""><span class="a">Prepaid</span><span class="b">1.2 GB left</span></div>
+            <div class="svc"><img class="av" src="assets/svc-postpaid.png" alt=""><span class="a">XXX9929</span><span class="b">₹<img src="assets/asterisk.svg" alt=""><img src="assets/asterisk.svg" alt=""><img src="assets/asterisk.svg" alt=""><img src="assets/asterisk.svg" alt=""></span></div>
+            <div class="svc"><img class="av" src="assets/svc-prepaid.png" alt=""><span class="a">Prepaid</span><span class="b">1.2 GB left</span></div>
+          </div>
+          <div style="height:32px"></div>
+          <div class="sec-title"><p>Browse airtel products</p><a href="#" onclick="return false">View All</a></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="size-tag" id="sizeTag">375 × 812</div>
+  </div>
+
+  <aside class="panel-col" aria-label="Filters">
+    <div class="panel">
+      <div>
+        <h1>Next Best Action</h1>
+        <p class="sub">Pick a card from the Figma file to preview it on the home screen.</p>
+      </div>
+      <fieldset class="fgroup">
+        <legend>Category</legend>
+        <div class="chips" id="catChips"></div>
+      </fieldset>
+      <fieldset class="fgroup">
+        <legend>Card type</legend>
+        <div class="chips" id="typeChips"></div>
+      </fieldset>
+      <div class="fgroup">
+        <div class="flabel" id="listLabel">Cards</div>
+        <div class="list" role="radiogroup" aria-labelledby="listLabel" id="list"></div>
+      </div>
+      <label class="toggle" for="showCard"><input type="checkbox" id="showCard" checked> Show card on home screen</label>
+      <div class="foot">
+        <span class="pos" id="pos"></span>
+        <div class="step">
+          <button class="sq" id="prev" aria-label="Previous card">←</button>
+          <button class="sq" id="next" aria-label="Next card">→</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const A = 'assets/';
+const CATS = [
+  { id: 'serve', name: 'Serve', color: '#a80e14' },
+  { id: 'sell', name: 'Sell', color: '#3f6fd6' },
+  { id: 'rewards', name: 'Rewards', color: '#c98a12' },
+  { id: 'family', name: 'Family Safety', color: '#2f8a57' },
+];
+const TYPES = [
+  { id: 'critical', name: 'Critical' },
+  { id: 'upcoming', name: 'Upcoming' },
+  { id: 'benefit', name: 'Benefit' },
+  { id: 'suggestion', name: 'Suggestion' },
+  { id: 'creative', name: 'Creative' },
+];
+const HEAD = { red: '#a80e14', amber: '#b45309', ink: '#1f2328', grey: '#5b6068' };
+const BG = { critical: '#fdf0f0', upcoming: '#fdf6e7', benefit: '#f3f4f6', suggestion: '#f3f4f6' };
+
+// Card content and styling taken from Figma pages 07 and 08 (Next Best Action Phase II)
+const CARDS = [
+  { id: 'data-packs', cat: 'serve', type: 'critical', head: ['Needs attention now', 'red'],
+    tile: { bg: '#fadcdc', glyph: 'icon-alert.svg' },
+    t1: 'Your daily data has been exhausted', t2: 'Add a data pack to keep browsing today',
+    ctas: [['1 GB · ₹22', 'red'], ['2 GB · ₹33', 'outline'], ['View all', 'lnk']] },
+  { id: 'emi-overdue', cat: 'serve', type: 'critical', head: ['Needs attention now', 'red'],
+    tile: { bg: '#fadcdc', glyph: 'icon-alert.svg' },
+    t1: 'EMI of ₹8,450 is overdue', t2: 'Late fee of ₹500 from 20 Nov',
+    ctas: [['Pay ₹8,450', 'red'], ['View loan', 'lnk']] },
+  { id: 'cc-bill', cat: 'serve', type: 'upcoming', head: ['Due in 2 days', 'amber'],
+    tile: { bg: '#fbe7c0', glyph: 'icon-calendar.svg' },
+    t1: 'Credit card bill of ₹4,250', t2: 'Auto debit is off for this card',
+    ctas: [['Pay ₹4,250', 'dark'], ['View bill', 'lnk']] },
+  { id: 'netflix', cat: 'serve', type: 'benefit', head: ['Rewards waiting', 'ink'],
+    tile: { img: 'tile-netflix.png', fit: 'cover', border: true },
+    t1: 'Netflix Basic is unclaimed', t2: 'Free with your postpaid plan',
+    ctas: [['Claim Netflix', 'dark'], ['Details', 'lnk']] },
+  { id: 'credit-report', cat: 'serve', type: 'suggestion', head: ['For you', 'grey'],
+    tile: { img: 'tile-credit-score.png', fit: 'fill' },
+    t1: 'Check your free credit report', t2: 'See your CIBIL score in 2 minutes',
+    ctas: [['Check score', 'soft'], ['Details', 'lnk']] },
+
+  { id: 'home-wifi', cat: 'sell', type: 'creative', head: ['New for you', 'grey'], grad: ['#f1f5fc', '#d3e1f5'], render: 'render-wifi.png',
+    t1: 'Home Wi-Fi from ₹499 a month', t2: 'Free installation in 48 hours', ctas: [['Book now', 'dark'], ['See plans', 'lnk']] },
+  { id: 'roaming', cat: 'sell', type: 'creative', head: ['For your trip', 'grey'], grad: ['#f0f7fc', '#cde4f3'], render: 'render-roaming.png',
+    t1: 'Roaming packs from ₹649', t2: 'Data and calls in 180+ countries', ctas: [['Choose pack', 'dark'], ['Details', 'lnk']] },
+  { id: 'iptv', cat: 'sell', type: 'creative', head: ['New for you', 'grey'], grad: ['#f4f2fa', '#dbd5ef'], render: 'render-iptv.png',
+    t1: '350+ TV channels on your Wi-Fi', t2: 'Add for ₹350 a month', ctas: [['Add IPTV', 'dark'], ['Details', 'lnk']] },
+  { id: 'personal-loan', cat: 'sell', type: 'creative', head: ['Pre-approved for you', 'grey'], grad: ['#f1f8f3', '#d1e8d9'], render: 'render-loan.png',
+    t1: 'Your ₹2 lakh loan is ready', t2: 'From 9.1% a year, paid in 10 minutes', ctas: [['Get ₹2 lakh', 'dark'], ['Details', 'lnk']] },
+  { id: 'credit-card', cat: 'sell', type: 'creative', head: ['New for you', 'grey'], grad: ['#f3f4f7', '#dadfe7'], render: 'render-cc.png',
+    t1: '25% cashback on Airtel bills', t2: 'Apply in 5 minutes, no paperwork', ctas: [['Apply now', 'dark'], ['Details', 'lnk']] },
+
+  { id: 'coins-balance', cat: 'rewards', type: 'benefit', head: ['Your coins', 'grey'],
+    tile: { img: 'tile-coins.png', fit: 'fill', border: true },
+    t1: 'You have 1,250 coins', t2: 'They take ₹125 off your next recharge', ctas: [['Use on recharge', 'dark'], ['History', 'lnk']] },
+  { id: 'coins-expiring', cat: 'rewards', type: 'upcoming', head: ['Expires in 3 days', 'amber'],
+    tile: { img: 'tile-coins.png', fit: 'fill' },
+    t1: '250 coins expire on 30 Nov', t2: 'Use them on any bill or recharge', ctas: [['Pay a bill', 'dark'], ['Details', 'lnk']] },
+  { id: 'scratch-card', cat: 'rewards', type: 'benefit', head: ['Reward unlocked', 'grey'],
+    tile: { img: 'scratch-card.svg', fit: 'fill', border: true },
+    t1: 'Your scratch card is ready', t2: 'Win up to ₹200 cashback on a recharge', ctas: [['Scratch now', 'dark'], ['Details', 'lnk']] },
+  { id: 'adobe', cat: 'rewards', type: 'benefit', head: ['Rewards waiting', 'ink'],
+    tile: { img: 'tile-adobe.png', fit: 'cover', border: true, radius: 8.6 },
+    t1: '12 months of Adobe Express', t2: 'Free with your Airtel plan, worth ₹4,000', ctas: [['Claim', 'dark'], ['Details', 'lnk']] },
+  { id: 'duolingo', cat: 'rewards', type: 'benefit', head: ['Rewards waiting', 'ink'],
+    tile: { img: 'duolingo.svg', fit: 'fill', border: true, bg: '#fff', radius: 8.6 },
+    t1: '12 months of Duolingo Super', t2: 'Free with your Airtel plan, no card needed', ctas: [['Claim', 'dark'], ['Details', 'lnk']] },
+
+  { id: 'phone-off', cat: 'family', type: 'critical', head: ['Needs attention now', 'red'],
+    tile: { img: 'tile-phone.png', fit: 'fill' },
+    t1: 'Dad’s phone has been off for 2 hours', t2: 'Last seen at home at 4:10 PM', ctas: [['Call Dad', 'red'], ['See location', 'lnk']] },
+  { id: 'scam-blocked', cat: 'family', type: 'upcoming', head: ['Today, 11:20 AM', 'amber'],
+    tile: { img: 'airtelsafe.svg', safe: true },
+    t1: 'We blocked a scam call to Mom', t2: 'From an unknown number posing as a bank', ctas: [['Call Mom', 'dark'], ['Details', 'lnk']] },
+  { id: 'safety-circle', cat: 'family', type: 'benefit', head: ['Included in your plan', 'grey'],
+    tile: { img: 'tile-house.png', fit: 'fill', border: true },
+    t1: 'Your plan includes Safety Circle', t2: 'Add up to 4 family members for free', ctas: [['Add family', 'dark'], ['Details', 'lnk']] },
+  { id: 'place-alert', cat: 'family', type: 'suggestion', head: ['Suggested for you', 'grey'],
+    tile: { img: 'tile-bag.png', fit: 'fill', w: 33.7, h: 31.1 },
+    t1: 'Know when Riya reaches school', t2: 'Set the place once and we will tell you', ctas: [['Turn on', 'plain'], ['No, thanks', 'lnk strong']] },
+  { id: 'sharing-paused', cat: 'family', type: 'benefit', head: ['Safety Circle', 'grey'],
+    tile: { img: 'tile-location.png', fit: 'fill', border: true },
+    t1: 'Mom’s location sharing is paused', t2: 'She paused it 3 days ago', ctas: [['Remind Mom', 'dark'], ['Details', 'lnk']] },
+];
+
+// Home screen top tabs (Figma: Group 1597881467)
+const TABS = [
+  ['All', 'tab-home.svg'], ['Prepaid', 'tab-prepaid.svg'], ['Postpaid', 'tab-postpaid.svg'],
+  ['Wi-Fi', 'tab-wifi.svg'], ['Digital TV', 'tab-dth.svg'], ['Black', 'tab-black.svg'],
+];
+
+// Product grid (Figma: Group 1597881600), image boxes in phone px = Figma x 2.918
+const PRODUCTS = [
+  ['Postpaid\nSIM', [['p-postpaid-sim.png', -5.5, 37.5, 123, 97]]],
+  ['Prepaid\nSIM', [['p-prepaid-sim.png', -5.5, 39.5, 115, 91]]],
+  ['Wi-Fi', [['render-wifi.png', 3.5, 47.5, 96.8, 86], ['p-wifi-badge.png', 29.5, 39.5, 40, 40]]],
+  ['Personal\nLoans', [['crop', 'render-loan.png', -0.5, 40.4, 101.5, 70, '0', '-0.33%', '100%', '128.83%']], 'open', '@ 9.1 p.a'],
+  ['Credit Card', [['render-cc.png', -2.5, 39.5, 108, 83]]],
+  ['International\nRoaming', [['crop', 'p-roaming.png', 0.5, 22.4, 102, 107, '9.95%', '0', '130.17%', '100%', 'flip']], 'open'],
+  ['Bank\nAccount', [['p-bank.png', 8.5, 46.5, 85.2, 75]]],
+  ['Insta\nEMI Card', [['p-insta-emi.png', -4.5, 37.5, 109.4, 84]]],
+  ['DTH', [['p-dth.png', 'c', 43.7, 106, 85]]],
+  ['Refer', [['p-refer.png', -3.5, 47.8, 112.8, 75.2, -6.46]]],
+  ['IPTV', [['render-iptv.png', -0.5, 47, 102.5, 82]]],
+  ['Gold\nLoan', [['crop', 'p-gold.png', 17.5, 43.5, 66, 70, '0', '-0.12%', '141.57%', '165.18%']]],
+  ['Fixed\nDeposit', [['p-fd.png', 4.5, 52.4, 93.8, 69]]],
+  ['Business\nSIM', [['p-business-sim.png', -3.5, 39.5, 91, 91], ['p-business-sim-2.png', 40.4, 78.4, 50, 46]]],
+  ['Credit Card\nMarketplace', [['p-cc-market.png', 2.5, 42.5, 95, 95]]],
+  ['Business\nLoan', [['p-business-sim-2.png', 10.5, 47, 84, 77]]],
+  ['Credit\nScore', [['p-credit-score.png', -1.5, 46, 105.7, 97]]],
+  ['Port to\nAirtel', [['p-port.png', -22.5, 33, 153, 102]]],
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+
+function buildHome() {
+  $('tabsRow').innerHTML = TABS.map(([label, icon], i) =>
+    `<button class="tab${i === 0 ? ' on' : ''}" data-i="${i}"><span class="tab-box"><img src="${A + icon}" alt=""></span><span class="tab-label">${label}</span></button>`).join('');
+  $('tabsRow').addEventListener('click', e => {
+    const t = e.target.closest('.tab'); if (!t) return;
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b === t));
+    moveInk();
+  });
+  $('tabsRow').addEventListener('scroll', moveInk);
+
+  $('grid').innerHTML = PRODUCTS.map(([label, imgs, mode, tag]) => {
+    const art = imgs.map(im => {
+      if (im[0] === 'crop') {
+        const [, src, l, t, w, h, il, it, iw, ih, flip] = im;
+        return `<div class="crop" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;${flip ? 'transform:scaleX(-1)' : ''}"><img src="${A + src}" alt="" style="left:${il};top:${it};width:${iw};height:${ih}"></div>`;
+      }
+      const [src, l, t, w, h, rot] = im;
+      const left = l === 'c' ? `calc(50% - ${w / 2 - 2}px)` : `${l}px`;
+      return `<img src="${A + src}" alt="" style="left:${left};top:${t}px;width:${w}px;height:${h}px;object-fit:cover;${rot ? `transform:rotate(${rot}deg)` : ''}">`;
+    }).join('');
+    const clip = tag ? `<div class="cliptag"><img src="${A}ankle-left.svg" alt=""><span>${tag}</span><img src="${A}ankle-right.svg" alt=""></div>` : '';
+    return `<div class="pt ${mode || ''}">${clip}<span class="lb">${label}</span>${art}</div>`;
+  }).join('');
+}
+function moveInk() {
+  const on = document.querySelector('.tab.on'); if (!on) return;
+  $('tabsInk').style.left = (on.offsetLeft - $('tabsRow').scrollLeft + 16) + 'px';
+}
+
+function tileHTML(t) {
+  if (t.glyph) return `<div class="tile" style="background:${t.bg}"><img class="glyph" src="${A + t.glyph}" alt=""></div>`;
+  if (t.safe) return `<div class="tile"><img src="${A + t.img}" alt="" style="width:25.9px;height:30.9px;display:block"></div>`;
+  const size = t.w ? `width:${t.w}px;height:${t.h}px;` : '';
+  const style = `${size}${t.bg ? `background:${t.bg};` : ''}${t.radius ? `border-radius:${t.radius}px;` : ''}`;
+  return `<div class="tile${t.border ? ' bordered' : ''}" style="${style}"><img class="${t.fit}" src="${A + t.img}" alt=""></div>`;
+}
+function ctasHTML(ctas) {
+  return ctas.map(([label, kind]) => kind.startsWith('lnk')
+    ? `<button class="${kind}" type="button">${esc(label)}</button>`
+    : `<button class="btn ${kind}" type="button">${esc(label)}</button>`).join('')
+    + `<span class="spacer"></span><img class="more" src="${A}more-default.svg" alt="">`;
+}
+function cardHTML(c) {
+  const head = `<div class="nba-h"><p style="color:${HEAD[c.head[1]]}">${esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  if (c.type === 'creative') {
+    return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
+      <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
+      <div class="ctas">${ctasHTML(c.ctas)}</div>
+      <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
+  }
+  return `<div class="nba">${head}<div class="ac" style="background:${BG[c.type]}">
+    <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
+    <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
+}
+
+// ---------- Filters ----------
+const state = { cat: 'all', type: 'all', id: CARDS[0].id, show: true };
+const catOf = id => CATS.find(c => c.id === id);
+const matches = c => (state.cat === 'all' || c.cat === state.cat) && (state.type === 'all' || c.type === state.type);
+
+function renderChips() {
+  const catCount = id => CARDS.filter(c => (id === 'all' || c.cat === id)).length;
+  $('catChips').innerHTML = [{ id: 'all', name: 'All' }, ...CATS].map(c =>
+    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${c.color ? `<span class="dot" style="background:${c.color}"></span>` : ''}${c.name}<span class="n">${catCount(c.id)}</span></button>`).join('');
+  const typeCount = id => CARDS.filter(c => (state.cat === 'all' || c.cat === state.cat) && (id === 'all' || c.type === id)).length;
+  $('typeChips').innerHTML = [{ id: 'all', name: 'All' }, ...TYPES].map(t => {
+    const n = typeCount(t.id);
+    return `<button class="chip" type="button" data-type="${t.id}" aria-pressed="${state.type === t.id}" ${n === 0 ? 'disabled' : ''}>${t.name}<span class="n">${n}</span></button>`;
+  }).join('');
+}
+function renderList() {
+  const items = CARDS.filter(matches);
+  $('listLabel').textContent = `Cards · ${items.length}`;
+  $('list').innerHTML = items.length ? items.map(c => {
+    const cat = catOf(c.cat);
+    return `<button class="item" type="button" role="radio" data-id="${c.id}" aria-checked="${c.id === state.id}"><span class="dot" style="background:${cat.color}"></span><span class="it"><span class="h">${esc(c.head[0])}</span><span class="m">${esc(c.t1)}</span></span><span class="cat">${cat.name}</span></button>`;
+  }).join('') : '<p class="empty">No cards match these filters.</p>';
+  const i = items.findIndex(c => c.id === state.id);
+  $('pos').textContent = i >= 0 ? `${i + 1} of ${items.length}` : `– of ${items.length}`;
+  $('prev').disabled = $('next').disabled = items.length < 2;
+}
+function renderSlot() {
+  const c = CARDS.find(x => x.id === state.id);
+  $('slot').innerHTML = state.show
+    ? cardHTML(c)
+    : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
+  $('showCard').checked = state.show;
+}
+function render() {
+  const visible = CARDS.filter(matches);
+  if (visible.length && !visible.some(c => c.id === state.id)) state.id = visible[0].id;
+  renderChips(); renderList(); renderSlot();
+  try { history.replaceState(null, '', '#' + state.id); } catch (e) {}
+}
+
+$('catChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  state.cat = b.dataset.cat;
+  if (!CARDS.some(matches)) state.type = 'all';
+  render();
+});
+$('typeChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-type]'); if (!b || b.disabled) return;
+  state.type = b.dataset.type; render();
+});
+$('list').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  state.id = b.dataset.id; state.show = true; render();
+});
+$('showCard').addEventListener('change', e => { state.show = e.target.checked; renderSlot(); });
+$('slot').addEventListener('click', e => {
+  if (e.target.closest('[data-dismiss]')) { state.show = false; renderSlot(); }
+  else if (e.target.closest('[data-restore]')) { state.show = true; renderSlot(); }
+});
+function step(d) {
+  const items = CARDS.filter(matches); if (!items.length) return;
+  const i = items.findIndex(c => c.id === state.id);
+  state.id = items[(i + d + items.length) % items.length].id; state.show = true; render();
+}
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { if (e.target.closest('.panel')) { e.preventDefault(); step(1); } }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { if (e.target.closest('.panel')) { e.preventDefault(); step(-1); } }
+});
+
+// Scale the 375x812 phone down on screens narrower than 375px
+function fit() {
+  const w = $('phoneFit').clientWidth, s = Math.min(1, w / 375);
+  $('phone').style.transform = s < 1 ? `scale(${s})` : '';
+  $('phoneFit').style.height = (812 * s) + 'px';
+  $('sizeTag').textContent = s < 1 ? `375 × 812 · shown at ${Math.round(s * 100)}%` : '375 × 812';
+}
+window.addEventListener('resize', fit);
+
+const fromHash = location.hash.slice(1);
+if (CARDS.some(c => c.id === fromHash)) state.id = fromHash;
+buildHome(); render(); fit(); moveInk();
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== state.id && CARDS.some(c => c.id === h)) { state.id = h; state.show = true; render(); } });
+</script>
