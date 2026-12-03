@@ -107,17 +107,15 @@ button { font: inherit; color: inherit; }
 .nba.urgent { position: relative; --urgent: #a80e14; }
 /* Trim path: the stroke draws around the card, then trims away from its start */
 .trim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
-.trim rect {
-  fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round;
-  stroke-dasharray: 100 100; stroke-dashoffset: 100;
-  animation: trim-path 2.8s cubic-bezier(.65,0,.35,1) .3s infinite;
+/* Stacked dash layers share one head; shorter layers overlap near the head, so the tail fades out */
+.trim rect { fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round; }
+.trim .seg {
+  opacity: .24; stroke-dashoffset: 999;
+  animation-duration: 2.4s; animation-timing-function: cubic-bezier(.45,0,.35,1);
+  animation-delay: 3s; animation-iteration-count: 3; animation-fill-mode: both;
 }
-@keyframes trim-path {
-  0% { stroke-dashoffset: 100; }
-  45% { stroke-dashoffset: 0; }
-  55% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -100; }
-}
+.trim .seg.blur { filter: blur(1.2px); }
+.trim .still { display: none; }
 .nba-h p.has-pulse { display: flex; align-items: center; gap: 8px; }
 .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .pulse::before, .pulse::after {
@@ -129,7 +127,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .nba { animation: none; } .tabs-ink { transition: none; }
   .pulse::before, .pulse::after { animation: none; opacity: 0; }
-  .trim rect { animation: none; stroke-dashoffset: 0; }
+  .trim .seg { display: none; } .trim .still { display: inline; }
 }
 .nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
 .nba-h p { flex: 1; margin: 0; font: 500 12px/1.2 "Inter", sans-serif; }
@@ -460,6 +458,18 @@ function moveInk() {
   $('tabsInk').style.left = (on.offsetLeft - $('tabsRow').scrollLeft + 16) + 'px';
 }
 
+// Trim-path stroke with a faded tail. Path length is normalised to 100.
+// Each layer is a dash of length L whose head travels 0 -> 100 + TAIL; layers stack at the head.
+const TAIL = 64, LAYERS = [8, 16, 24, 32, 40, 48, 56, 64];
+(function trimKeyframes() {
+  const css = LAYERS.map(L =>
+    `@keyframes trim-${L} { from { stroke-dashoffset: ${L}; } to { stroke-dashoffset: ${L - (100 + TAIL)}; } }`).join('\n');
+  const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+})();
+const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
+  + LAYERS.map(L => `<rect class="seg${L > 40 ? ' blur' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} 300;animation-name:trim-${L}"></rect>`).join('')
+  + '<rect class="still" x="0" y="0" width="100%" height="100%" rx="20" ry="20"></rect></svg>';
+
 function tileHTML(t) {
   if (t.glyph) return `<div class="tile" style="background:${t.bg}"><img class="glyph" src="${A + t.glyph}" alt=""></div>`;
   if (t.safe) return `<div class="tile"><img src="${A + t.img}" alt="" style="width:25.9px;height:30.9px;display:block"></div>`;
@@ -482,7 +492,7 @@ function cardHTML(c) {
       <div class="ctas">${ctasHTML(c.ctas)}</div>
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
   }
-  const trim = urgent ? '<svg class="trim" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100"></rect></svg>' : '';
+  const trim = urgent ? TRIM_SVG : '';
   return `<div class="nba${urgent ? " urgent" : ""}">${trim}${head}<div class="ac" style="background:${BG[c.type]}">
     <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
