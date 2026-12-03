@@ -105,11 +105,19 @@ button { font: inherit; color: inherit; }
 @keyframes nba-in { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } }
 /* New version: "Needs attention now" cards get a ripple before the label and a stroke that comes and goes */
 .nba.urgent { position: relative; --urgent: #a80e14; }
-.nba.urgent::after {
-  content: ""; position: absolute; inset: -1px; border-radius: 20px; pointer-events: none;
-  box-shadow: 0 0 0 1.5px var(--urgent); opacity: 0; animation: stroke-pulse 2.4s ease-in-out .3s infinite;
+/* Trim path: the stroke draws around the card, then trims away from its start */
+.trim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; }
+.trim rect {
+  fill: none; stroke: var(--urgent); stroke-width: 1.5; stroke-linecap: round;
+  stroke-dasharray: 100 100; stroke-dashoffset: 100;
+  animation: trim-path 2.8s cubic-bezier(.65,0,.35,1) .3s infinite;
 }
-@keyframes stroke-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes trim-path {
+  0% { stroke-dashoffset: 100; }
+  45% { stroke-dashoffset: 0; }
+  55% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
 .nba-h p.has-pulse { display: flex; align-items: center; gap: 8px; }
 .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .pulse::before, .pulse::after {
@@ -121,7 +129,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .nba { animation: none; } .tabs-ink { transition: none; }
   .pulse::before, .pulse::after { animation: none; opacity: 0; }
-  .nba.urgent::after { animation: none; opacity: 1; }
+  .trim rect { animation: none; stroke-dashoffset: 0; }
 }
 .nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
 .nba-h p { flex: 1; margin: 0; font: 500 12px/1.2 "Inter", sans-serif; }
@@ -474,7 +482,8 @@ function cardHTML(c) {
       <div class="ctas">${ctasHTML(c.ctas)}</div>
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
   }
-  return `<div class="nba${urgent ? " urgent" : ""}">${head}<div class="ac" style="background:${BG[c.type]}">
+  const trim = urgent ? '<svg class="trim" aria-hidden="true"><rect x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100"></rect></svg>' : '';
+  return `<div class="nba${urgent ? " urgent" : ""}">${trim}${head}<div class="ac" style="background:${BG[c.type]}">
     <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
 }
