@@ -42,22 +42,22 @@ body {
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
-.stage {
-  display: grid; grid-template-columns: minmax(0,1fr) 375px minmax(0,1fr);
-  gap: 32px; align-items: start; max-width: 1280px; margin: 0 auto;
+/* Panel is pinned to the right edge; the phone stays centred in the window while there is room */
+:root { --panel-w: 340px; }
+.stage { display: flex; justify-content: center; }
+.phone-col { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; width: 100%; max-width: 375px; }
+.panel-col {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--panel-w); z-index: 20;
+  background: var(--panel); border-left: 1px solid var(--panel-line); overflow-y: auto;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) 20px;
 }
-.phone-col { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
-.panel-col { grid-column: 3; min-width: 0; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
 .size-tag { font: 500 12px/1 var(--body); color: var(--ink-2); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
-@media (max-width: 1100px) {
-  .stage { grid-template-columns: 375px minmax(0, 360px); justify-content: center; }
-  .phone-col { grid-column: 1; } .panel-col { grid-column: 2; }
-}
-@media (max-width: 780px) {
-  .stage { grid-template-columns: minmax(0,1fr); }
-  .phone-col, .panel-col { grid-column: 1; }
-  .panel-col { position: static; order: -1; }
+/* Not enough room to centre in the window: centre in the space left of the panel */
+@media (max-width: 1140px) { .stage { padding-right: calc(var(--panel-w) + 24px); } }
+@media (max-width: 760px) {
+  .stage { padding-right: 0; flex-direction: column; align-items: center; gap: 24px; }
+  .panel-col { position: static; width: 100%; max-width: 480px; border: 1px solid var(--panel-line); border-radius: 16px; padding: 20px; order: -1; }
 }
 
 /* ---------- Phone (fixed light rendering of the Figma screen) ---------- */
@@ -161,7 +161,27 @@ button { font: inherit; color: inherit; }
 .cliptag span { height: 16px; padding: 0 2px; display: flex; align-items: center; background: linear-gradient(0deg, #000, #2d2b2b); color: #fff; font: italic 700 11px/14px "Inter", sans-serif; white-space: nowrap; }
 
 /* ---------- Filter panel ---------- */
-.panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+.panel { display: flex; flex-direction: column; gap: 20px; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font: 600 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.select { position: relative; }
+.select select {
+  appearance: none; -webkit-appearance: none; width: 100%; height: 42px; border-radius: 10px;
+  border: 1px solid var(--panel-line); background: var(--chip); color: var(--ink);
+  font: 500 14px var(--body); padding: 0 40px 0 12px; cursor: pointer; text-overflow: ellipsis;
+}
+.select select:hover { border-color: var(--ink-2); }
+.select::after {
+  content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -6px;
+  border-right: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); transform: rotate(45deg); pointer-events: none;
+}
+.select select option, .select select optgroup { background: var(--panel); color: var(--ink); }
+.vtag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.vtag b { font-weight: 600; color: var(--ink); }
+.preview { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 10px; background: var(--chip); }
+.preview .it { min-width: 0; }
+.preview .h { display: block; font-size: 11px; color: var(--ink-2); margin-bottom: 2px; }
+.preview .m { display: block; font-size: 13px; font-weight: 500; }
 .panel h1 { margin: 0; font: 700 20px/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance; }
 .panel .sub { margin: 4px 0 0; color: var(--ink-2); font-size: 13px; line-height: 1.45; }
 .fgroup { display: flex; flex-direction: column; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -236,18 +256,26 @@ button { font: inherit; color: inherit; }
         <h1>Next Best Action</h1>
         <p class="sub">Pick a card from the Figma file to preview it on the home screen.</p>
       </div>
-      <fieldset class="fgroup">
-        <legend>Category</legend>
-        <div class="chips" id="catChips"></div>
-      </fieldset>
-      <fieldset class="fgroup">
-        <legend>Card type</legend>
-        <div class="chips" id="typeChips"></div>
-      </fieldset>
-      <div class="fgroup">
-        <div class="flabel" id="listLabel">Cards</div>
-        <div class="list" role="radiogroup" aria-labelledby="listLabel" id="list"></div>
+      <div class="field">
+        <label for="fVersion">Version</label>
+        <div class="select"><select id="fVersion">
+          <option value="new">New</option>
+          <option value="old">Old</option>
+        </select></div>
       </div>
+      <div class="field">
+        <label for="fCat">Category</label>
+        <div class="select"><select id="fCat"></select></div>
+      </div>
+      <div class="field">
+        <label for="fType">Card type</label>
+        <div class="select"><select id="fType"></select></div>
+      </div>
+      <div class="field">
+        <label for="fCard" id="listLabel">Card</label>
+        <div class="select"><select id="fCard"></select></div>
+      </div>
+      <div class="preview" id="preview"></div>
       <label class="toggle" for="showCard"><input type="checkbox" id="showCard" checked> Show card on home screen</label>
       <div class="foot">
         <span class="pos" id="pos"></span>
@@ -431,74 +459,84 @@ function cardHTML(c) {
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
 }
 
+// ---------- Versions ----------
+// "Old" is a copy of "New" for now; edit VERSIONS.old to change the old copy.
+const VERSIONS = { new: CARDS, old: CARDS.map(c => ({ ...c, ctas: c.ctas.map(x => [...x]) })) };
+
 // ---------- Filters ----------
-const state = { cat: 'all', type: 'all', id: CARDS[0].id, show: true };
+const state = { ver: 'new', cat: 'all', type: 'all', id: CARDS[0].id, show: true };
+const cards = () => VERSIONS[state.ver];
 const catOf = id => CATS.find(c => c.id === id);
 const matches = c => (state.cat === 'all' || c.cat === state.cat) && (state.type === 'all' || c.type === state.type);
 
-function renderChips() {
-  const catCount = id => CARDS.filter(c => (id === 'all' || c.cat === id)).length;
-  $('catChips').innerHTML = [{ id: 'all', name: 'All' }, ...CATS].map(c =>
-    `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${c.color ? `<span class="dot" style="background:${c.color}"></span>` : ''}${c.name}<span class="n">${catCount(c.id)}</span></button>`).join('');
-  const typeCount = id => CARDS.filter(c => (state.cat === 'all' || c.cat === state.cat) && (id === 'all' || c.type === id)).length;
-  $('typeChips').innerHTML = [{ id: 'all', name: 'All' }, ...TYPES].map(t => {
+function renderFilters() {
+  $('fVersion').value = state.ver;
+  const all = cards();
+  const catCount = id => all.filter(c => id === 'all' || c.cat === id).length;
+  $('fCat').innerHTML = [{ id: 'all', name: 'All categories' }, ...CATS].map(c =>
+    `<option value="${c.id}">${c.name} (${catCount(c.id)})</option>`).join('');
+  $('fCat').value = state.cat;
+  const typeCount = id => all.filter(c => (state.cat === 'all' || c.cat === state.cat) && (id === 'all' || c.type === id)).length;
+  $('fType').innerHTML = [{ id: 'all', name: 'All types' }, ...TYPES].map(t => {
     const n = typeCount(t.id);
-    return `<button class="chip" type="button" data-type="${t.id}" aria-pressed="${state.type === t.id}" ${n === 0 ? 'disabled' : ''}>${t.name}<span class="n">${n}</span></button>`;
+    return `<option value="${t.id}" ${n === 0 ? 'disabled' : ''}>${t.name} (${n})</option>`;
   }).join('');
-}
-function renderList() {
-  const items = CARDS.filter(matches);
-  $('listLabel').textContent = `Cards · ${items.length}`;
-  $('list').innerHTML = items.length ? items.map(c => {
-    const cat = catOf(c.cat);
-    return `<button class="item" type="button" role="radio" data-id="${c.id}" aria-checked="${c.id === state.id}"><span class="dot" style="background:${cat.color}"></span><span class="it"><span class="h">${esc(c.head[0])}</span><span class="m">${esc(c.t1)}</span></span><span class="cat">${cat.name}</span></button>`;
-  }).join('') : '<p class="empty">No cards match these filters.</p>';
+  $('fType').value = state.type;
+
+  const items = all.filter(matches);
+  $('listLabel').textContent = `Card · ${items.length}`;
+  const groups = CATS.map(cat => [cat, items.filter(c => c.cat === cat.id)]).filter(([, l]) => l.length);
+  $('fCard').innerHTML = items.length
+    ? groups.map(([cat, l]) => `<optgroup label="${cat.name}">${l.map(c => `<option value="${c.id}">${esc(c.t1)}</option>`).join('')}</optgroup>`).join('')
+    : '<option value="">No cards match these filters</option>';
+  $('fCard').disabled = !items.length;
+  if (items.length) $('fCard').value = state.id;
+
+  const cur = all.find(c => c.id === state.id), cat = cur && catOf(cur.cat);
+  $('preview').innerHTML = cur && items.length
+    ? `<span class="dot" style="background:${cat.color}"></span><span class="it"><span class="h">${cat.name} · ${esc(cur.head[0])} · ${state.ver === 'new' ? 'New' : 'Old'}</span><span class="m">${esc(cur.t1)}</span></span>`
+    : '<span class="it"><span class="m">No cards match these filters.</span></span>';
+
   const i = items.findIndex(c => c.id === state.id);
   $('pos').textContent = i >= 0 ? `${i + 1} of ${items.length}` : `– of ${items.length}`;
   $('prev').disabled = $('next').disabled = items.length < 2;
 }
 function renderSlot() {
-  const c = CARDS.find(x => x.id === state.id);
+  const c = cards().find(x => x.id === state.id);
   $('slot').innerHTML = state.show
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
   $('showCard').checked = state.show;
 }
 function render() {
-  const visible = CARDS.filter(matches);
+  const visible = cards().filter(matches);
   if (visible.length && !visible.some(c => c.id === state.id)) state.id = visible[0].id;
-  renderChips(); renderList(); renderSlot();
-  try { history.replaceState(null, '', '#' + state.id); } catch (e) {}
+  renderFilters(); renderSlot();
+  try { history.replaceState(null, '', `#${state.ver}-${state.id}`); } catch (e) {}
 }
 
-$('catChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-cat]'); if (!b) return;
-  state.cat = b.dataset.cat;
-  if (!CARDS.some(matches)) state.type = 'all';
+$('fVersion').addEventListener('change', e => { state.ver = e.target.value; render(); });
+$('fCat').addEventListener('change', e => {
+  state.cat = e.target.value;
+  if (!cards().some(matches)) state.type = 'all';
   render();
 });
-$('typeChips').addEventListener('click', e => {
-  const b = e.target.closest('[data-type]'); if (!b || b.disabled) return;
-  state.type = b.dataset.type; render();
-});
-$('list').addEventListener('click', e => {
-  const b = e.target.closest('[data-id]'); if (!b) return;
-  state.id = b.dataset.id; state.show = true; render();
-});
+$('fType').addEventListener('change', e => { state.type = e.target.value; render(); });
+$('fCard').addEventListener('change', e => { if (e.target.value) { state.id = e.target.value; state.show = true; render(); } });
 $('showCard').addEventListener('change', e => { state.show = e.target.checked; renderSlot(); });
 $('slot').addEventListener('click', e => {
   if (e.target.closest('[data-dismiss]')) { state.show = false; renderSlot(); }
   else if (e.target.closest('[data-restore]')) { state.show = true; renderSlot(); }
 });
 function step(d) {
-  const items = CARDS.filter(matches); if (!items.length) return;
+  const items = cards().filter(matches); if (!items.length) return;
   const i = items.findIndex(c => c.id === state.id);
   state.id = items[(i + d + items.length) % items.length].id; state.show = true; render();
 }
 $('prev').addEventListener('click', () => step(-1));
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input')) return;
+  if (e.target.closest('input, select')) return;
   if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { if (e.target.closest('.panel')) { e.preventDefault(); step(1); } }
   if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { if (e.target.closest('.panel')) { e.preventDefault(); step(-1); } }
 });
@@ -512,8 +550,15 @@ function fit() {
 }
 window.addEventListener('resize', fit);
 
-const fromHash = location.hash.slice(1);
-if (CARDS.some(c => c.id === fromHash)) state.id = fromHash;
+// Hash format: #new-home-wifi or #old-home-wifi (a bare card id also works)
+function readHash() {
+  let h = location.hash.slice(1), ver = state.ver;
+  const m = h.match(/^(new|old)-(.+)$/); if (m) { ver = m[1]; h = m[2]; }
+  if (!VERSIONS[ver].some(c => c.id === h)) return false;
+  if (ver === state.ver && h === state.id) return false;
+  state.ver = ver; state.id = h; state.show = true; return true;
+}
+readHash();
 buildHome(); render(); fit(); moveInk();
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== state.id && CARDS.some(c => c.id === h)) { state.id = h; state.show = true; render(); } });
+window.addEventListener('hashchange', () => { if (readHash()) render(); });
 </script>
