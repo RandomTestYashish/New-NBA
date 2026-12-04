@@ -264,7 +264,10 @@ button { font: inherit; color: inherit; }
 .creative.nf .glow { left: auto; right: -30px; top: -26px; }
 /* Sell (New): no outer card — the coloured box stands on its own */
 .nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-bottom: 0; }
-.nba-slot.shine:has(.nf) { padding-bottom: 18px; background: var(--sbg); }
+/* Sell section: a light gradient in the banner's own colours, fading to white at the bottom */
+.nba-slot.shine:has(.nf) { padding-bottom: 20px;
+  background: linear-gradient(180deg, transparent 72%, #fff),
+              linear-gradient(120deg, color-mix(in srgb, var(--sg1) 34%, #fff), color-mix(in srgb, var(--sg0) 45%, #fff) 55%, color-mix(in srgb, var(--sg1) 26%, #fff)); }
 @keyframes num-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 /* Slow colour light drifting inside the box */
 .ac.creative.nf { background: linear-gradient(90deg, var(--g0), var(--g1)); box-shadow: none; }
@@ -797,8 +800,6 @@ function rewardLayout(c) {
 }
 
 // ---------- Upcoming countdowns (New version) ----------
-/* Section background for Sell cards: a soft colour opposite the banner's own, so the banner stands out */
-const SELL_BG = { 'home-wifi': '#fdeee3', 'roaming': '#fdefe4', 'iptv': '#f1f6e4', 'personal-loan': '#fbeaee', 'credit-card': '#e9f0fb' };
 const TIMERS = { 'cc-bill': 2 * 86400, 'coins-expiring': 3 * 86400 };
 const T0 = Date.now();
 const pad = n => String(n).padStart(2, '0');
@@ -898,7 +899,7 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver === 'new');
-  $('slot').style.setProperty('--sbg', SELL_BG[c.id] || 'transparent');
+  if (c.grad) { $('slot').style.setProperty('--sg0', c.grad[0]); $('slot').style.setProperty('--sg1', c.grad[1]); }
   $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
   $('screen').classList.toggle('tinted', state.ver === 'new' && c.type !== 'creative');
   $('slot').innerHTML = state.show
