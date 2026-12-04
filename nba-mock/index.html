@@ -148,10 +148,13 @@ button { font: inherit; color: inherit; }
 @keyframes cta-shimmer { 0% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
 .nba.urgent .btn.red { background: #a80e14; z-index: 0; }
 /* New version: accent backdrop that lifts the whole NBA slot off the page */
-.nba-slot.shine { position: relative; padding: 16px 16px 22px; background:
-  radial-gradient(140% 100% at 100% 0%, rgba(228,0,0,.12), transparent 65%),
-  linear-gradient(180deg, #fde6e6 0%, #fdeeee 78%, #fff 100%); }
-.nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(168,14,20,.08); }
+/* Tone follows the card's state: critical = red, upcoming = amber, everything else = grey */
+.nba-slot.shine { --tone: 228,0,0; --wash: #fde6e6; --wash2: #fdeeee; position: relative; padding: 16px 16px 22px; transition: background .3s; background:
+  radial-gradient(140% 100% at 100% 0%, rgba(var(--tone),.12), transparent 65%),
+  linear-gradient(180deg, var(--wash) 0%, var(--wash2) 78%, #fff 100%); }
+.nba-slot.shine[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fdf0d9; --wash2: #fdf5e6; }
+.nba-slot.shine[data-tone="neutral"] { --tone: 80,88,100; --wash: #eceef1; --wash2: #f3f4f6; }
+.nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 /* Subtle shimmer on every filled CTA (New version) */
 .shine .btn:not(.plain) { position: relative; overflow: hidden; isolation: isolate; z-index: 0; }
 .shine .btn:not(.plain)::after {
@@ -822,6 +825,7 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver === 'new');
+  $('slot').dataset.tone = c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
   $('slot').innerHTML = state.show
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
