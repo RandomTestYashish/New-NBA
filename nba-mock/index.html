@@ -120,17 +120,12 @@ button { font: inherit; color: inherit; }
 .trim .seg.head { opacity: .14; }
 
 /* Soft shimmer across the label */
-.shim {
-  position: relative; isolation: isolate; color: var(--c);
-  padding: 2px 5px; margin: -2px -5px; border-radius: 6px; overflow: hidden;
-}
-/* Own highlight: a soft light-red band sweeps behind the label; the text stays put */
-.shim::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(90deg, rgba(168,14,20,0) 0%, rgba(168,14,20,0) 30%, rgba(168,14,20,.11) 50%, rgba(168,14,20,0) 70%, rgba(168,14,20,0) 100%);
-  background-size: 260% 100%; background-position: 100% 0;
-  animation: shimmer 3.6s cubic-bezier(.45,0,.25,1) 1s infinite;
-}
+/* Character wave: each letter scales up and back in place, one after another */
+.shim { white-space: pre; }
+.shim .ch { display: inline-block; transform-origin: 50% 70%; animation: char-pop 2.4s ease-in-out infinite; }
+.shim .ch.sp { animation: none; }
+@keyframes char-pop { 0%, 16%, 100% { transform: scale(1); } 8% { transform: scale(1.24); } }
+
 @keyframes shimmer { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
 /* Same soft sweep across the red CTA */
 .nba.urgent .btn.red { position: relative; overflow: hidden; isolation: isolate; }
@@ -156,7 +151,12 @@ button { font: inherit; color: inherit; }
 }
 .clock-wrap::after { animation-delay: .9s; }
 @keyframes clock-ripple { 0% { transform: scale(1); opacity: .32; } 55% { transform: scale(2.5); opacity: 0; } 100% { transform: scale(2.5); opacity: 0; } }
-.clock { position: relative; z-index: 1; transform-origin: 50% 50%; animation: clock-ring 2.4s ease-in-out .6s infinite; }
+/* Timer: the hand ticks round in 12 steps, one tick every half second */
+.clock { position: relative; z-index: 1; }
+.clock .crown { stroke: currentColor; stroke-width: 1.8; }
+.clock .hand { stroke: #fff; stroke-width: 1.6; transform-origin: 8px 9.2px; animation: timer-tick 6s steps(12, end) infinite; }
+.clock .pin { fill: #fff; stroke: none; }
+@keyframes timer-tick { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .clock .hr { transform-origin: 8px 8px; transform: rotate(90deg); }
 @keyframes clock-ring {
   0%, 30%, 100% { transform: scale(1) rotate(0deg); }
@@ -177,7 +177,7 @@ button { font: inherit; color: inherit; }
   .clock { animation: none; }
   .clock-wrap::before, .clock-wrap::after { animation: none; opacity: 0; }
   .trim { animation: none; opacity: 1; } .trim .seg { display: none; } .trim .still { display: inline; }
-  .shim::before { animation: none; display: none; }
+  .shim .ch, .clock .hand { animation: none; }
   .nba.urgent .btn.red::after { animation: none; display: none; }
 }
 .nba-h { height: 39px; display: flex; align-items: center; padding: 4px 4px 2px 12px; }
@@ -523,6 +523,13 @@ const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
   + LAYERS.map(L => `<rect class="seg${L === 4 ? ' head' : ''}" x="0" y="0" width="100%" height="100%" rx="20" ry="20" pathLength="100" style="stroke-dasharray:${L} ${100 - L};animation-name:trim-${L}"></rect>`).join('')
   + '<rect class="still" x="0" y="0" width="100%" height="100%" rx="20" ry="20"></rect></svg>';
 
+// Split the urgency label into characters that scale one after another, in place
+function charsHTML(text) {
+  return [...text].map((ch, i) => ch === ' '
+    ? '<span class="ch sp" aria-hidden="true"> </span>'
+    : `<span class="ch" aria-hidden="true" style="animation-delay:${(0.5 + i * 0.05).toFixed(2)}s">${esc(ch)}</span>`).join('');
+}
+
 function tileHTML(t) {
   if (t.glyph) return `<div class="tile" style="background:${t.bg}"><img class="glyph" src="${A + t.glyph}" alt=""></div>`;
   if (t.safe) return `<div class="tile"><img src="${A + t.img}" alt="" style="width:25.9px;height:30.9px;display:block"></div>`;
@@ -538,7 +545,7 @@ function ctasHTML(ctas) {
 }
 function cardHTML(c) {
   const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
-  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><circle class="face" cx="8" cy="8" r="7.5"/><path class="hr" d="M8 8V5.4"/><path class="mn" d="M8 8V3.9"/></svg></span><span class="shim" style="--c:${HEAD[c.head[1]]}">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></svg></span><span class="shim" aria-label="${esc(c.head[0])}">${charsHTML(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
