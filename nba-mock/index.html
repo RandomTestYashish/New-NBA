@@ -124,12 +124,12 @@ button { font: inherit; color: inherit; }
 .shim { white-space: pre; }
 /* One alert, one 2.4s beat (starts at .6s):
    timer buzzes + ripple fires -> label echoes with a short nudge and flash -> calm while the hand keeps ticking */
-.shim { display: inline-block; will-change: transform; animation: label-echo 2.4s .6s infinite; }
-/* One smooth glide-and-glow, no wobble or flicker */
+.shim { display: inline-block; animation: label-echo 3.2s .6s infinite; }
+/* Text stays still: once the buzz settles (~0.6s in), a soft glow swells and slowly fades */
 @keyframes label-echo {
-  0%, 6% { transform: translateX(0); text-shadow: 0 0 0 rgba(168,14,20,0); animation-timing-function: cubic-bezier(.33,0,.2,1); }
-  18% { transform: translateX(2px); text-shadow: 0 0 7px rgba(168,14,20,.32); animation-timing-function: cubic-bezier(.45,0,.25,1); }
-  42%, 100% { transform: translateX(0); text-shadow: 0 0 0 rgba(168,14,20,0); }
+  0%, 16% { text-shadow: 0 0 0 rgba(168,14,20,0); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  30% { text-shadow: 0 0 8px rgba(168,14,20,.34), 0 0 1px rgba(168,14,20,.25); animation-timing-function: cubic-bezier(.4,0,.6,1); }
+  62%, 100% { text-shadow: 0 0 0 rgba(168,14,20,0); }
 }
 
 @keyframes shimmer { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
@@ -154,12 +154,12 @@ button { font: inherit; color: inherit; }
 .clock-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); }
 .clock-wrap::before, .clock-wrap::after {
   content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; opacity: 0;
-  animation: clock-ripple 2.4s cubic-bezier(.2,.6,.35,1) .6s infinite;
+  animation: clock-ripple 3.2s cubic-bezier(.2,.6,.35,1) .6s infinite;
 }
 .clock-wrap::after { animation-delay: .9s; }
-@keyframes clock-ripple { 0% { transform: scale(1); opacity: .32; } 55% { transform: scale(2.5); opacity: 0; } 100% { transform: scale(2.5); opacity: 0; } }
+@keyframes clock-ripple { 0% { transform: scale(1); opacity: .32; } 45% { transform: scale(2.5); opacity: 0; } 100% { transform: scale(2.5); opacity: 0; } }
 /* Timer: the hand ticks round in 12 steps, one tick every half second */
-.clock { position: relative; z-index: 1; transform-origin: 50% 55%; animation: clock-ring 2.4s ease-in-out .6s infinite; }
+.clock { position: relative; z-index: 1; transform-origin: 50% 55%; animation: clock-ring 3.2s ease-in-out .6s infinite; }
 /* small pulse on every tick of the hand */
 .clock .tick { transform-box: view-box; transform-origin: 8px 9.2px; animation: tick-pulse .4s cubic-bezier(.2,.8,.3,1) infinite; }
 @keyframes tick-pulse { 0% { transform: scale(1.09); } 45%, 100% { transform: scale(1); } }
@@ -168,11 +168,12 @@ button { font: inherit; color: inherit; }
 .clock .pin { fill: #fff; stroke: none; }
 @keyframes timer-tick { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 .clock .hr { transform-origin: 8px 8px; transform: rotate(90deg); }
+/* buzz occupies the first ~0.6s of the 3.2s cycle */
 @keyframes clock-ring {
-  0%, 24%, 100% { transform: scale(1) rotate(0deg); }
-  3% { transform: scale(1.32) rotate(-20deg); } 6% { transform: scale(1.32) rotate(20deg); }
-  9% { transform: scale(1.28) rotate(-16deg); } 12% { transform: scale(1.22) rotate(12deg); }
-  15% { transform: scale(1.14) rotate(-7deg); } 19% { transform: scale(1.05) rotate(3deg); }
+  0%, 19%, 100% { transform: scale(1) rotate(0deg); }
+  2.5% { transform: scale(1.32) rotate(-20deg); } 5% { transform: scale(1.32) rotate(20deg); }
+  7.5% { transform: scale(1.28) rotate(-16deg); } 10% { transform: scale(1.22) rotate(12deg); }
+  12.5% { transform: scale(1.14) rotate(-7deg); } 15.5% { transform: scale(1.05) rotate(3deg); }
 }
 .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .pulse::before, .pulse::after {
