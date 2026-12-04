@@ -150,15 +150,15 @@ button { font: inherit; color: inherit; }
 /* New version: accent backdrop that lifts the whole NBA slot off the page */
 /* Tone follows the card's state: critical = red, upcoming = amber, everything else = grey.
    The wash starts at the very top of the screen, runs under the status bar, nav and tabs, and fades out just below the NBA card. */
-.screen { isolation: isolate; --tone: 228,0,0; --wash: #fde6e6; --wash2: #fdeeee; }
-.screen[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fdf0d9; --wash2: #fdf5e6; }
-.screen[data-tone="neutral"] { --tone: 80,88,100; --wash: #eceef1; --wash2: #f3f4f6; }
+.screen { isolation: isolate; --tone: 228,0,0; --wash: #fff5f5; --wash2: #fffafa; }
+.screen[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fffaf0; --wash2: #fffcf7; }
+.screen[data-tone="neutral"] { --tone: 80,88,100; --wash: #f7f8f9; --wash2: #fbfbfc; }
 .page-tint { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; display: none; transition: background .3s; background:
-  radial-gradient(140% 60% at 100% 0%, rgba(var(--tone),.12), transparent 70%),
+  radial-gradient(140% 60% at 100% 0%, rgba(var(--tone),.04), transparent 70%),
   linear-gradient(180deg, var(--wash) 0%, var(--wash2) 85%, rgba(255,255,255,0) 100%); }
 .screen.tinted .page-tint { display: block; }
 .screen.tinted .statusbar { background: var(--wash); transition: background .3s; }
-.screen.tinted .tabs-rule { background: rgba(var(--tone),.12); }
+.screen.tinted .tabs-rule { background: rgba(var(--tone),.08); }
 .nba-slot.shine { padding: 16px 16px 22px; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 /* Subtle shimmer on every filled CTA (New version) */
