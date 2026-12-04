@@ -280,6 +280,66 @@ button { font: inherit; color: inherit; }
 @keyframes nf-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .ac.creative.nf::before, .creative.nf .render { animation: none; } }
 .nf .lbl { margin: 0; font: 400 11px/13px "Inter", sans-serif; color: #5b6068; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* New · bigger cards: two-line text, key number first, taller Critical and Sell */
+.nba.big .t2, .nba.big .nf .lbl { white-space: pre-line; overflow: visible; }
+.nba.big .t1 { white-space: normal; }
+.nba.big .kf { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.nba.big .kf b { font: 800 20px/24px "Inter", sans-serif; letter-spacing: -.4px; color: #1f2328; }
+.nba.big .kf span { font: 600 11.5px/14px "Inter", sans-serif; color: #3f444b; }
+.nba.big .txt { gap: 3px; }
+.nba.big-crit .ac { padding: 18px 15px; gap: 16px; }
+.nba.big-crit .tile { width: 44px; height: 44px; border-radius: 12px; }
+.nba.big-crit .tile > img.glyph { width: 22px; height: 22px; }
+.nba.big-crit .kf b { font-size: 24px; line-height: 28px; color: #a80e14; }
+.nba.big-crit .btn { height: 36px; border-radius: 18px; padding: 0 16px; font-size: 13px; }
+.nba.big .ac.creative.nf { height: 125px; }
+.nba.big .nf .ctx { padding-right: 92px; }
+/* Swipe to snooze or hide */
+.sw { position: relative; --dx: 0px; touch-action: pan-y; }
+.sw-acts { position: absolute; inset: 0 0 0 auto; width: 148px; display: flex; gap: 6px; padding-left: 8px; }
+.sw-acts button { flex: 1; border: 0; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; font: 600 12px "Inter", sans-serif; }
+.sw-acts span { font: 400 10px "Inter", sans-serif; opacity: .8; }
+.sw-later { background: #fdf0d5; color: #b45309; } .sw-hide { background: #e9eaee; color: #1f2328; }
+.sw-card { position: relative; z-index: 1; transform: translateX(var(--dx)); transition: transform .32s cubic-bezier(.2,.8,.2,1); }
+.sw.drag .sw-card { transition: none; user-select: none; }
+.sw.open .sw-card { transform: translateX(-148px); }
+.sw-toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 16px; border-radius: 16px; background: #1f2328; color: #fff; font: 500 12px/16px "Inter", sans-serif; animation: nba-in .28s ease both; }
+.sw-toast button { border: 0; background: none; color: #8ab4ff; font: 600 12px "Inter", sans-serif; cursor: pointer; padding: 4px; }
+/* Concept · urgent card */
+.cc { position: relative; padding-bottom: 14px; }
+.cc::before { content: ""; position: absolute; inset: -10px -6px 6px; border-radius: 34px; z-index: 0; filter: blur(18px); opacity: .9;
+  background: radial-gradient(40% 50% at 25% 30%, rgba(228,0,0,.32), transparent 70%), radial-gradient(45% 55% at 80% 65%, rgba(255,120,60,.28), transparent 70%);
+  animation: nf-drift 8s ease-in-out infinite alternate; }
+.cc-deck i { position: absolute; left: 50%; bottom: 0; height: 40px; border-radius: 0 0 24px 24px; background: rgba(255,255,255,.7); border: 1px solid rgba(168,14,20,.10); border-top: 0; transform: translateX(-50%); z-index: 0; }
+.cc-deck i:first-child { width: 92%; bottom: 7px; } .cc-deck i:last-child { width: 84%; bottom: 0; opacity: .7; }
+.cc-card { position: relative; z-index: 1; border-radius: 28px; padding: 16px 18px 10px; text-align: center; display: flex; flex-direction: column; align-items: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.78)); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.95); box-shadow: inset 0 1px 0 #fff, 0 18px 40px -18px rgba(168,14,20,.45), 0 0 0 .5px rgba(168,14,20,.10); }
+.cc-live { margin: 0 0 12px; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(228,0,0,.08); color: #a80e14; font: 600 11px "Inter", sans-serif; }
+.cc-live i { width: 6px; height: 6px; border-radius: 50%; background: #e40000; box-shadow: 0 0 0 0 rgba(228,0,0,.5); animation: cc-pulse 1.6s ease-out infinite; }
+@keyframes cc-pulse { to { box-shadow: 0 0 0 7px rgba(228,0,0,0); } }
+.cc-ring { position: relative; width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 8px; }
+.cc-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cc-ring circle { fill: none; stroke-width: 4; } .cc-ring .trk { stroke: rgba(168,14,20,.12); } .cc-ring .val { stroke: #e40000; stroke-linecap: round; }
+.cc-ring img { width: 20px; height: 20px; }
+.cc-num { margin: 0; font: 800 30px/34px "Inter", sans-serif; letter-spacing: -.8px; color: #1f2328; display: flex; flex-direction: column; align-items: center; }
+.cc-num span { font: 600 11px/14px "Inter", sans-serif; letter-spacing: 0; color: #a80e14; margin-top: 2px; }
+.cc-title { margin: 10px 0 0; font: 600 13px/17px "Inter", sans-serif; color: #1f2328; }
+.cc-sub { margin: 2px 0 0; font: 400 11.5px/15px "Inter", sans-serif; color: #5b6068; }
+.cc-chips { display: flex; gap: 4px; padding: 3px; margin-top: 12px; border-radius: 99px; background: rgba(31,35,40,.06); width: 100%; }
+.cc-chips button { flex: 1; height: 30px; border: 0; border-radius: 99px; background: none; font: 600 12px "Inter", sans-serif; color: #5b6068; cursor: pointer; transition: background .2s, color .2s; }
+.cc-chips button.on { background: #fff; color: #a80e14; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.cc-cta { margin-top: 12px; width: 100%; height: 42px; border: 0; border-radius: 21px; background: linear-gradient(180deg, #d0101a, #a80e14); color: #fff; font: 600 14px "Inter", sans-serif; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(168,14,20,.7); position: relative; overflow: hidden; }
+.cc-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-100%); animation: cc-sweep 3.2s ease-in-out 1s infinite; }
+@keyframes cc-sweep { 40%, 100% { transform: translateX(100%); } }
+.cc-link { margin-top: 4px; border: 0; background: none; font: 600 12px "Inter", sans-serif; color: #1f2328; height: 28px; cursor: pointer; }
+.cc-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(31,35,40,.07); }
+.cc-x { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: 500 11.5px "Inter", sans-serif; color: #5b6068; cursor: pointer; padding: 4px 0; }
+.cc-x img { width: 12px; height: 12px; opacity: .7; }
+.cc-dots { display: flex; gap: 4px; align-items: center; } .cc-dots i, .cc-dots b { width: 5px; height: 5px; border-radius: 3px; background: rgba(31,35,40,.18); } .cc-dots b { width: 14px; background: #a80e14; }
+.cc-more { border: 0; background: none; display: flex; gap: 2.5px; padding: 8px 0 8px 8px; cursor: pointer; } .cc-more i { width: 3.5px; height: 3.5px; border-radius: 50%; background: #5b6068; }
+.nba-slot.shine .cc-card { box-shadow: inset 0 1px 0 #fff, 0 18px 40px -18px rgba(168,14,20,.45), 0 0 0 .5px rgba(168,14,20,.10); }
+@media (prefers-reduced-motion: reduce) { .cc::before, .cc-live i, .cc-cta::after { animation: none; } .sw-card { transition: none; } }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
@@ -514,6 +574,8 @@ button { font: inherit; color: inherit; }
         <div class="select"><select id="fVersion">
           <option value="new">New</option>
           <option value="old">Old</option>
+          <option value="big">New · bigger cards</option>
+          <option value="concept">Concept · urgent card</option>
         </select></div>
       </div>
       <div class="field">
@@ -823,16 +885,39 @@ setInterval(() => {
 
 // Right offset per illustration so ~10% of the visible artwork is cut by the card edge
 const BLEED = { 'render-wifi.png': 12.4, 'render-roaming.png': 8.6, 'render-iptv.png': 13.3, 'render-loan.png': 17.6, 'render-cc.png': 14.3 };
+// ---------- Concept · urgent card (centred, glass, stack deck, close at the bottom) ----------
+const CONCEPT = {
+  'data-packs': { ring: 1, mid: '0 GB', midSub: 'left today', title: 'Your daily data is used up', sub: 'Pick a pack to keep browsing today', choices: ['1 GB · ₹22', '2 GB · ₹33'], cta: 'Add 1 GB · ₹22', link: 'View all packs' },
+  'emi-overdue': { ring: .4, mid: '₹8,450', midSub: 'overdue by 4 days', title: 'Your loan EMI is overdue', sub: 'A ₹500 late fee starts on 20 Nov', cta: 'Pay ₹8,450', link: 'View loan' },
+};
+function conceptHTML(c) {
+  const k = CONCEPT[c.id], r = 25, L = 2 * Math.PI * r;
+  const chips = k.choices ? `<div class="cc-chips" role="radiogroup">${k.choices.map((x, i) => `<button type="button" role="radio" aria-checked="${!i}" class="${i ? '' : 'on'}" data-chip>${esc(x)}</button>`).join('')}</div>` : '';
+  return `<div class="cc">
+    <div class="cc-deck" aria-hidden="true"><i></i><i></i></div>
+    <div class="cc-card">
+      <p class="cc-live"><i></i>${esc(c.head[0])}</p>
+      <div class="cc-ring"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" class="trk"/><circle cx="30" cy="30" r="${r}" class="val" style="stroke-dasharray:${L};stroke-dashoffset:${L * (1 - k.ring)}"/></svg><img src="${A}icon-alert.svg" alt=""></div>
+      <p class="cc-num">${esc(k.mid)}<span>${esc(k.midSub)}</span></p>
+      <p class="cc-title">${esc(k.title)}</p>
+      <p class="cc-sub">${esc(k.sub)}</p>
+      ${chips}
+      <button class="cc-cta" type="button">${esc(k.cta)}</button>
+      <button class="cc-link" type="button">${esc(k.link)}</button>
+      <div class="cc-foot"><button type="button" class="cc-x" data-dismiss><img src="${A}icon-x.svg" alt="">Not now</button><span class="cc-dots" aria-label="1 of 4"><b></b><i></i><i></i><i></i></span><button type="button" class="cc-more" aria-label="More options"><i></i><i></i><i></i></button></div>
+    </div></div>`;
+}
 function cardHTML(c) {
-  const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
-  const gift = state.ver === 'new' && c.head[0] === 'Rewards waiting';
+  if (state.ver === 'concept' && CONCEPT[c.id]) return conceptHTML(c);
+  const urgent = state.ver !== 'old' && c.head[0] === 'Needs attention now';
+  const gift = state.ver !== 'old' && c.head[0] === 'Rewards waiting';
   const giftHead = `<span class="gift-wrap" aria-hidden="true"><svg class="gift-ic" viewBox="0 0 16 16"><rect class="f" x="2" y="7.9" width="12" height="7.4" rx="1.3"/><path class="r" d="M8 7.9v7.4"/><g class="lid"><path class="f" d="M8 4.7C6.9 2 4.2 1.5 4.2 3.3 4.2 4.5 6 4.7 8 4.7ZM8 4.7C9.1 2 11.8 1.5 11.8 3.3 11.8 4.5 10 4.7 8 4.7Z"/><rect class="f" x="1" y="4.6" width="14" height="3.1" rx="1"/><path class="r" d="M8 4.6v3.1"/></g></svg></span><span>${esc(c.head[0])}<span class="wdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>`;
-  const timed = state.ver === 'new' && TIMERS[c.id];
-  const sell = state.ver === 'new' && c.type === 'creative';
+  const timed = state.ver !== 'old' && TIMERS[c.id];
+  const sell = state.ver !== 'old' && c.type === 'creative';
   const sellHead = `<span class="sell-unit"><span class="sell-txt">${esc(c.head[0])}</span></span>`;
   const head = `<div class="nba-h"><p class="${urgent || gift || timed || sell ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${sell ? sellHead : timed ? cdHTML(c.id, c.head[0]) : gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
-  if (c.type === 'creative' && state.ver === 'new' && c.num) {
-    return `<div class="nba">${head}<div class="ac creative nf" style="--ink1:${c.ink[0]};--ink2:${c.ink[1]};--g0:${c.grad[0]};--g1:${c.grad[1]}">
+  if (c.type === 'creative' && state.ver !== 'old' && c.num) {
+    return `<div class="nba${c.big ? ' big' : ''}">${head}<div class="ac creative nf" style="--ink1:${c.ink[0]};--ink2:${c.ink[1]};--g0:${c.grad[0]};--g1:${c.grad[1]}">
       <div class="ctx"><p class="num"><b>${esc(c.num)}</b><span>${esc(c.unit)}</span></p><p class="lbl">${esc(c.lbl)}</p></div>
       <div class="ctas">${ctasHTML(c.ctas)}</div>
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt="" style="right:${-(BLEED[c.render] || 12)}px"></div></div>`;
@@ -844,14 +929,29 @@ function cardHTML(c) {
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
   }
   if (c.head[0] === 'Rewards waiting' && state.layout !== 'default') return `<div class="nba">${head}${rewardLayout(c)}</div>`;
-  return `<div class="nba${urgent ? " urgent" : ""}">${head}<div class="ac" style="background:${BG[c.type]}">
-    <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
+  const t1 = c.big && c.kf ? `<p class="kf"><b>${esc(c.kf)}</b><span>${esc(c.unit)}</span></p>` : `<p class="t1">${esc(c.t1)}</p>`;
+  return `<div class="nba${urgent ? " urgent" : ""}${c.big ? ' big' : ''}${c.big && c.type === 'critical' ? ' big-crit' : ''}">${head}<div class="ac" style="background:${BG[c.type]}">
+    <div class="ac-c">${tileHTML(c.tile)}<div class="txt">${t1}<p class="t2">${esc(c.t2)}</p></div></div>
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
 }
 
 // ---------- Versions ----------
 // "Old" is a copy of "New" for now; edit VERSIONS.old to change the old copy.
-const VERSIONS = { new: CARDS, old: CARDS.map(c => ({ ...c, ctas: c.ctas.map(x => [...x]) })) };
+const BIG = {
+  'data-packs': { num: '0 GB', unit: 'data left today', t2: 'Your daily data is used up.\nAdd a pack to keep browsing today.' },
+  'emi-overdue': { num: '₹8,450', unit: 'overdue', t2: 'Your loan EMI was due on 15 Nov.\nPay today to avoid a ₹500 late fee.' },
+  'cc-bill': { num: '₹4,250', unit: 'due in 2 days', t2: 'Credit card bill, due on 6 Dec.\nAuto-pay is off for this card.' },
+  'netflix': { t1: 'Netflix is free on your plan', t2: 'Claim it by 31 Dec.\nNo extra cost.' },
+  'credit-report': { t1: 'See your credit score for free', t2: 'Takes 2 minutes.\nNo effect on your score.' },
+  'home-wifi': { lbl: 'Home Wi-Fi, installed free\nwithin 48 hours.' },
+  'roaming': { lbl: 'Use your own number abroad.\nData and calls in 180+ countries.' },
+  'iptv': { lbl: 'Watch them on your Wi-Fi\nfor ₹350 a month.' },
+  'personal-loan': { lbl: '9.1% a year. Money reaches\nyour bank in 10 minutes.' },
+  'credit-card': { lbl: 'Back on every Airtel bill\nyou pay with the card.' },
+};
+const VERSIONS = { new: CARDS, old: CARDS.map(c => ({ ...c, ctas: c.ctas.map(x => [...x]) })),
+  big: CARDS.map(c => BIG[c.id] ? { ...c, ...BIG[c.id], big: true, kf: BIG[c.id].num, lbl: BIG[c.id].lbl || c.lbl } : c) };
+VERSIONS.concept = VERSIONS.big;
 
 // ---------- Filters ----------
 const state = { ver: 'new', cat: 'all', type: 'all', id: CARDS[0].id, show: true, layout: 'default' };
@@ -888,7 +988,7 @@ function renderFilters() {
 
   const cur = all.find(c => c.id === state.id), cat = cur && catOf(cur.cat);
   $('preview').innerHTML = cur && items.length
-    ? `<span class="dot" style="background:${cat.color}"></span><span class="it"><span class="h">${cat.name} · ${esc(cur.head[0])} · ${state.ver === 'new' ? 'New' : 'Old'}</span><span class="m">${esc(cur.t1)}</span></span>`
+    ? `<span class="dot" style="background:${cat.color}"></span><span class="it"><span class="h">${cat.name} · ${esc(cur.head[0])} · ${state.ver === 'concept' ? 'Concept' : state.ver === 'big' ? 'Bigger' : state.ver !== 'old' ? 'New' : 'Old'}</span><span class="m">${esc(cur.t1)}</span></span>`
     : '<span class="it"><span class="m">No cards match these filters.</span></span>';
 
   const i = items.findIndex(c => c.id === state.id);
@@ -897,13 +997,16 @@ function renderFilters() {
 }
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
-  $('slot').classList.toggle('shine', state.ver === 'new');
+  $('slot').classList.toggle('shine', state.ver !== 'old');
   $('slot').classList.toggle('sugg', c.type === 'suggestion');
   $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
-  $('screen').classList.toggle('tinted', state.ver === 'new' && c.type !== 'creative' && c.type !== 'suggestion');
+  $('screen').classList.toggle('tinted', state.ver !== 'old' && c.type !== 'creative' && c.type !== 'suggestion');
+  const swipe = state.ver === 'big' || state.ver === 'concept';
   $('slot').innerHTML = state.show
-    ? cardHTML(c)
-    : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
+    ? (swipe ? `<div class="sw"><div class="sw-acts"><button type="button" class="sw-later" data-act="later"><b>Later</b><span>in 24 hours</span></button><button type="button" class="sw-hide" data-act="hide"><b>Hide</b><span>not for me</span></button></div><div class="sw-card">${cardHTML(c)}</div></div>` : cardHTML(c))
+    : swipe && state.gone
+      ? `<div class="sw-toast" role="status"><span>${state.gone === 'later' ? 'Snoozed. We’ll show it again in 24 hours.' : 'Hidden. You’ll see fewer cards like this.'}</span><button type="button" data-restore>Undo</button></div>`
+      : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
   { const sc = $('screen'), sl = $('slot');
     $('pageTint').style.top = '0px';
     $('pageTint').style.height = (sl.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 28) + 'px'; }
@@ -927,9 +1030,23 @@ $('fCard').addEventListener('change', e => { if (e.target.value) { state.id = e.
 $('fLayout').addEventListener('change', e => { state.layout = e.target.value; state.show = true; render(); });
 $('showCard').addEventListener('change', e => { state.show = e.target.checked; renderSlot(); });
 $('slot').addEventListener('click', e => {
+  if (window.__swMoved) { window.__swMoved = false; return; }
   if (e.target.closest('[data-dismiss]')) { state.show = false; renderSlot(); }
-  else if (e.target.closest('[data-restore]')) { state.show = true; renderSlot(); }
+  else if (e.target.closest('[data-restore]')) { state.show = true; state.gone = null; renderSlot(); }
+  else if (e.target.closest('[data-act]')) { state.gone = e.target.closest('[data-act]').dataset.act; state.show = false; renderSlot(); }
+  else if (e.target.closest('[data-chip]')) { const b = e.target.closest('[data-chip]'); b.parentNode.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    const cta = b.closest('.cc-card').querySelector('.cc-cta'); cta.textContent = 'Add ' + b.textContent; }
+  else if (e.target.closest('.sw.open .sw-card')) { e.target.closest('.sw').classList.remove('open'); }
 });
+// Swipe left to reveal Later / Hide (bigger-cards and concept versions)
+{ let sw = null, x0 = 0, dx = 0;
+  $('slot').addEventListener('pointerdown', e => {
+    const w = e.target.closest('.sw'); if (!w || e.target.closest('button')) return;
+    sw = w; x0 = e.clientX - (w.classList.contains('open') ? -148 : 0); dx = 0; w.classList.add('drag');
+  });
+  window.addEventListener('pointermove', e => { if (!sw) return; dx = Math.min(0, Math.max(-170, e.clientX - x0)); sw.style.setProperty('--dx', dx + 'px'); });
+  window.addEventListener('pointerup', () => { if (!sw) return; sw.classList.remove('drag'); sw.style.removeProperty('--dx'); window.__swMoved = Math.abs(dx) > 6; sw.classList.toggle('open', dx < -56); sw = null; });
+}
 function step(d) {
   const items = cards().filter(matches); if (!items.length) return;
   const i = items.findIndex(c => c.id === state.id);
@@ -955,7 +1072,7 @@ window.addEventListener('resize', fit);
 // Hash format: #new-home-wifi or #old-home-wifi (a bare card id also works)
 function readHash() {
   let h = location.hash.slice(1), ver = state.ver;
-  const m = h.match(/^(new|old)-(.+)$/); if (m) { ver = m[1]; h = m[2]; }
+  const m = h.match(/^(new|old|big|concept)-(.+)$/); if (m) { ver = m[1]; h = m[2]; }
   if (!VERSIONS[ver].some(c => c.id === h)) return false;
   if (ver === state.ver && h === state.id) return false;
   state.ver = ver; state.id = h; state.show = true; return true;
