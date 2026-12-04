@@ -900,7 +900,7 @@ function renderSlot() {
   $('slot').classList.toggle('shine', state.ver === 'new');
   $('slot').style.setProperty('--sbg', c.grad ? c.grad[1] : 'transparent');
   $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
-  $('screen').classList.toggle('tinted', state.ver === 'new' && c.type !== 'creative');
+  $('screen').classList.toggle('tinted', state.ver === 'new' && c.type !== 'creative' && c.type !== 'suggestion');
   $('slot').innerHTML = state.show
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
