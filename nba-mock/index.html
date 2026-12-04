@@ -235,46 +235,24 @@ button { font: inherit; color: inherit; }
 @keyframes wdot3 { 0% { opacity: 0; } 55%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wdots i { animation: none; opacity: 1; } }
 
-/* ---- Rewards waiting layouts (all locked to the default 110px box) ---- */
-.ac.rw { height: 110px; box-sizing: border-box; gap: 0; justify-content: space-between; }
-.rw .t1 { white-space: normal; }
-.rw .txt { display: flex; flex-direction: column; gap: 2px; }
-.rw .ctas, .rw .txt { position: relative; z-index: 1; }
-/* Shared: visual column on the left, copy + CTAs on the right */
-.ac.rw { flex-direction: row; padding: 0; }
-.rw-vis { position: relative; flex: none; align-self: stretch; }
-.rw-body { flex: 1; min-width: 0; padding: 14px 12px 14px 0; display: flex; flex-direction: column; justify-content: space-between; position: relative; z-index: 1; }
-.rw .t1 { font-weight: 700; font-size: 13px; line-height: 17px; }
-/* Spotlight: a lit stage — beam falls on the logo standing on a pedestal */
-.rw-spot .rw-vis { width: 100px; }
-.rw-stage { position: absolute; inset: 0; pointer-events: none; }
-.rw-stage .beam { position: absolute; left: 4px; right: 4px; top: 0; bottom: 14px; clip-path: polygon(42% 0, 58% 0, 96% 100%, 4% 100%); background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.4) 75%, rgba(255,255,255,0)); }
-.rw-stage .lamp { position: absolute; left: 50%; top: -6px; width: 26px; height: 12px; margin-left: -13px; border-radius: 0 0 13px 13px; background: #1f2328; }
-.rw-stage .floor { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .35; }
-.rw-stage .plinth { position: absolute; left: 24px; right: 24px; bottom: 15px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(31,35,40,.08), inset 0 -2px 0 rgba(31,35,40,.06); }
-.rw-stage .hero { position: absolute; left: 50%; bottom: 21px; margin-left: -26px; animation: rw-float 3.6s ease-in-out infinite; }
-.rw-stage .hero .tile { width: 52px !important; height: 52px !important; border-radius: 15px !important; background-color: #fff; box-shadow: 0 8px 16px rgba(31,35,40,.18), inset 0 0 0 .5px rgba(0,0,0,.06); }
-.rw-stage .spark { position: absolute; width: 9px; height: 9px; fill: var(--acc); animation: rw-twinkle 2.4s ease-in-out infinite; }
-.rw-stage .s1 { left: 12px; top: 30px; } .rw-stage .s2 { right: 10px; top: 44px; width: 7px; height: 7px; animation-delay: .8s; } .rw-stage .s3 { right: 22px; top: 18px; width: 5px; height: 5px; animation-delay: 1.5s; }
-@keyframes rw-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-@keyframes rw-twinkle { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .rw-stage .hero, .rw-stage .spark { animation: none; } }
-/* Midnight: exact default Figma layout, only the colours go dark */
-.ac.night { background: #17191d; }
-.ac.night::before { content: ""; position: absolute; left: -50px; top: -60px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .4; pointer-events: none; }
-.ac.night > * { position: relative; }
-.night .tile { box-shadow: 0 0 0 1px rgba(255,255,255,.22) !important; }
-.night .t1 { color: #fff; }
-.night .t2 { color: rgba(255,255,255,.66); }
-.night .btn.dark { background: #fff; color: #17191d; }
-.night .lnk { color: rgba(255,255,255,.82); }
-.night .more { filter: brightness(0) invert(1); }
-/* Banner: brand gradient, tilted logo on a soft white disc */
-.rw-banner .rw-vis { width: 92px; }
-.rw-disc { position: absolute; left: -26px; top: 50%; width: 118px; height: 118px; margin-top: -59px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,.35) 70%, rgba(255,255,255,0)); }
-.rw-disc::after { content: ""; position: absolute; inset: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,.9); }
-.rw-logo { position: absolute; left: 18px; top: 50%; margin-top: -29px; transform: rotate(-10deg); }
-.rw-logo .tile { width: 58px !important; height: 58px !important; border-radius: 17px !important; background-color: #fff; box-shadow: 0 10px 22px rgba(31,35,40,.18), inset 0 0 0 .5px rgba(0,0,0,.06); }
+/* ---- Rewards waiting variants: same Figma layout, different surface ---- */
+.ac.rv { height: 110px; box-sizing: border-box; }
+.ac.rv > * { position: relative; z-index: 1; }
+/* Glow: soft brand light behind the logo */
+.ac.rv-glow { background: radial-gradient(150px 120px at 34px 30px, color-mix(in srgb, var(--acc) 28%, transparent), transparent 72%), #f3f4f6; }
+.rv-glow .tile { box-shadow: 0 6px 14px color-mix(in srgb, var(--acc) 38%, transparent), inset 0 0 0 .5px rgba(0,0,0,.06) !important; }
+/* Outline: white card, thin brand gradient border */
+.ac.rv-outline { border: 1.5px solid transparent; padding: 13.5px; background: linear-gradient(135deg, var(--soft), #fff 55%) padding-box, linear-gradient(120deg, var(--acc), color-mix(in srgb, var(--acc) 15%, #fff) 70%) border-box; }
+.rv-outline .tile { box-shadow: 0 0 0 2px #fff, 0 0 0 3px color-mix(in srgb, var(--acc) 35%, transparent) !important; }
+/* Confetti: light brand wash with a few celebratory pieces */
+.ac.rv-confetti { background: linear-gradient(115deg, var(--soft), #f3f4f6 65%); }
+.rv-confetti .cf { position: absolute; z-index: 0; pointer-events: none; }
+.rv-confetti .cf.top { right: 10px; top: 6px; width: 62px; height: 30px; }
+.rv-confetti .cf.bot { right: 62px; bottom: 12px; width: 60px; height: 26px; }
+.rv-confetti .cf .p { animation: cf-float 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.rv-confetti .cf .p:nth-child(2n) { animation-delay: -1.1s; } .rv-confetti .cf .p:nth-child(3n) { animation-delay: -2.2s; animation-duration: 3.8s; }
+@keyframes cf-float { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(18deg); } }
+@media (prefers-reduced-motion: reduce) { .rv-confetti .cf .p { animation: none; } }
 [hidden] { display: none !important; }
 
 .sec-title { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 16px; height: 16px; }
@@ -607,9 +585,9 @@ function ctasHTML(ctas) {
 // ---------- Rewards waiting: layout explorations ----------
 const LAYOUTS = [
   { id: 'default', name: 'Default (Figma)' },
-  { id: 'spotlight', name: 'Spotlight' },
-  { id: 'midnight', name: 'Midnight' },
-  { id: 'banner', name: 'Banner' },
+  { id: 'glow', name: 'Glow' },
+  { id: 'outline', name: 'Outline' },
+  { id: 'confetti', name: 'Confetti' },
 ];
 // Soft brand tints for each reward (light, so dark text stays readable)
 const BRAND = {
@@ -619,20 +597,16 @@ const BRAND = {
 };
 function rewardLayout(c) {
   const g = BRAND[c.id] || ['#f3f4f6', '#e4e6ea', '#5b6068'];
-  const body = `<div class="rw-body"><div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div><div class="ctas">${ctasHTML(c.ctas)}</div></div>`;
-  const star = cls => `<svg class="spark ${cls}" viewBox="0 0 10 10"><path d="M5 0C5.4 3.2 6.8 4.6 10 5 6.8 5.4 5.4 6.8 5 10 4.6 6.8 3.2 5.4 0 5 3.2 4.6 4.6 3.2 5 0Z"/></svg>`;
-  if (state.layout === 'spotlight') {
-    return `<div class="ac rw rw-spot" style="--acc:${g[2]};background:linear-gradient(260deg, #f3f4f6 45%, ${g[1]})">
-      <div class="rw-vis"><div class="rw-stage" aria-hidden="true"><span class="beam"></span><span class="lamp"></span><span class="floor"></span><span class="plinth"></span>
-        <div class="hero">${tileHTML(c.tile)}</div>${star('s1')}${star('s2')}${star('s3')}</div></div>${body}</div>`;
+  const inner = `<div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
+    <div class="ctas">${ctasHTML(c.ctas)}</div>`;
+  const style = `--acc:${g[2]};--soft:${g[0]}`;
+  if (state.layout === 'confetti') {
+    const a = g[2], b = '#f5a524', d = '#1f2328';
+    const top = `<svg class="cf top" viewBox="0 0 62 30" aria-hidden="true"><rect class="p" x="6" y="14" width="6" height="3" rx="1.5" fill="${a}" transform="rotate(-30 9 15.5)"/><circle class="p" cx="22" cy="6" r="2.2" fill="${b}"/><path class="p" d="M32 18q3-5 6 0t6 0" stroke="${a}" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect class="p" x="50" y="4" width="4" height="4" rx="1" fill="${d}" opacity=".7" transform="rotate(20 52 6)"/><circle class="p" cx="56" cy="22" r="1.6" fill="${a}"/></svg>`;
+    const bot = `<svg class="cf bot" viewBox="0 0 60 26" aria-hidden="true"><circle class="p" cx="6" cy="16" r="1.8" fill="${a}" opacity=".8"/><rect class="p" x="18" y="6" width="6" height="3" rx="1.5" fill="${b}" transform="rotate(35 21 7.5)"/><path class="p" d="M34 20l3-4 3 4" stroke="${d}" stroke-opacity=".55" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle class="p" cx="52" cy="8" r="2" fill="${a}"/></svg>`;
+    return `<div class="ac rv rv-confetti" style="${style}">${top}${bot}${inner}</div>`;
   }
-  if (state.layout === 'midnight') {
-    return `<div class="ac night" style="--acc:${g[2]}">
-      <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
-      <div class="ctas">${ctasHTML(c.ctas)}</div></div>`;
-  }
-  return `<div class="ac rw rw-banner" style="background:linear-gradient(110deg, ${g[1]}, ${g[0]} 60%)">
-    <div class="rw-vis" aria-hidden="true"><span class="rw-disc"></span><div class="rw-logo">${tileHTML(c.tile)}</div></div>${body}</div>`;
+  return `<div class="ac rv rv-${state.layout}" style="${style}">${inner}</div>`;
 }
 
 function cardHTML(c) {
