@@ -232,19 +232,22 @@ button { font: inherit; color: inherit; }
 .rw .t1 { white-space: normal; }
 .rw .txt { display: flex; flex-direction: column; gap: 2px; }
 .rw .ctas, .rw .txt { position: relative; z-index: 1; }
-/* Spotlight: copy left, layered logo composition right */
+/* Spotlight: a lit stage — beam falls on the logo standing on a pedestal */
 .ac.rw-spot { padding: 14px 15px; }
 .rw-spot .txt { padding-right: 92px; }
 .rw-spot .t1 { font-weight: 700; font-size: 13px; line-height: 17px; }
-.rw-comp { position: absolute; right: 10px; top: 50%; width: 100px; height: 96px; transform: translateY(-50%); z-index: 1; pointer-events: none; }
-.rw-comp .halo { position: absolute; left: 6px; top: 4px; width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
-.rw-comp .ring { position: absolute; left: 14px; top: 12px; width: 72px; height: 72px; border-radius: 50%; border: 1px dashed var(--acc); opacity: .35; }
-.rw-comp .back { position: absolute; left: 42px; top: 10px; width: 44px; height: 44px; border-radius: 13px; background: var(--acc); opacity: .9; transform: rotate(16deg); box-shadow: 0 6px 14px rgba(31,35,40,.12); }
-.rw-comp .front { position: absolute; left: 18px; top: 24px; transform: rotate(-8deg); }
-.rw-comp .front .tile { width: 56px !important; height: 56px !important; border-radius: 16px !important; background-color: #fff; box-shadow: 0 10px 22px rgba(31,35,40,.2), inset 0 0 0 .5px rgba(0,0,0,.06); }
-.rw-comp .tag { position: absolute; left: 4px; top: 14px; height: 16px; padding: 0 6px; border-radius: 8px; background: #1f2328; color: #fff; font: 700 8.5px/16px "Inter", sans-serif; letter-spacing: .5px; transform: rotate(-8deg); box-shadow: 0 3px 8px rgba(31,35,40,.2); }
-.rw-comp .spark { position: absolute; width: 10px; height: 10px; fill: var(--acc); }
-.rw-comp .spark.s1 { right: 4px; bottom: 14px; } .rw-comp .spark.s2 { left: 2px; bottom: 8px; width: 7px; height: 7px; opacity: .7; }
+.rw-stage { position: absolute; right: 0; top: 0; bottom: 0; width: 112px; pointer-events: none; }
+.rw-stage .beam { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; clip-path: polygon(42% 0, 58% 0, 96% 100%, 4% 100%); background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.35) 75%, rgba(255,255,255,0)); }
+.rw-stage .lamp { position: absolute; left: 50%; top: -6px; width: 26px; height: 12px; margin-left: -13px; border-radius: 0 0 13px 13px; background: #1f2328; }
+.rw-stage .floor { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .35; }
+.rw-stage .plinth { position: absolute; left: 24px; right: 24px; bottom: 15px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(31,35,40,.08), inset 0 -2px 0 rgba(31,35,40,.06); }
+.rw-stage .hero { position: absolute; left: 50%; bottom: 21px; margin-left: -26px; animation: rw-float 3.6s ease-in-out infinite; }
+.rw-stage .hero .tile { width: 52px !important; height: 52px !important; border-radius: 15px !important; background-color: #fff; box-shadow: 0 8px 16px rgba(31,35,40,.18), inset 0 0 0 .5px rgba(0,0,0,.06); }
+.rw-stage .spark { position: absolute; width: 9px; height: 9px; fill: var(--acc); animation: rw-twinkle 2.4s ease-in-out infinite; }
+.rw-stage .s1 { left: 14px; top: 30px; } .rw-stage .s2 { right: 12px; top: 44px; width: 7px; height: 7px; animation-delay: .8s; } .rw-stage .s3 { right: 24px; top: 18px; width: 5px; height: 5px; animation-delay: 1.5s; }
+@keyframes rw-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes rw-twinkle { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .rw-stage .hero, .rw-stage .spark { animation: none; } }
 /* Midnight: dark premium card, brand glow behind the logo */
 .ac.rw-night { padding: 14px 15px; background: #17191d; }
 .rw-night::before { content: ""; position: absolute; right: -40px; top: -40px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .45; }
@@ -253,17 +256,18 @@ button { font: inherit; color: inherit; }
 .rw-night .t2 { color: rgba(255,255,255,.66); }
 .rw-night .btn.dark { background: #fff; color: #17191d; }
 .rw-night .lnk { color: rgba(255,255,255,.82); }
-.rw-night .more { filter: invert(1); opacity: .7; }
+.rw-night .more { filter: brightness(0) invert(1); opacity: 1; position: relative; z-index: 1; }
 .rw-night .rw-badge { position: absolute; right: 16px; top: 16px; z-index: 1; }
-.rw-night .rw-badge .tile { width: 48px !important; height: 48px !important; border-radius: 14px !important; background-color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.45); }
-/* Banner: brand gradient, full tilted logo + FREE tag */
+.rw-night .rw-badge { padding: 3px; border-radius: 17px; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 24px var(--acc); }
+.rw-night .rw-badge .tile { width: 46px !important; height: 46px !important; border-radius: 14px !important; background-color: #fff; }
+/* Banner: brand gradient, oversized logo watermark + FREE tag */
 .ac.rw-banner { padding: 14px 15px; }
-.rw-banner .txt { padding-right: 76px; }
+.rw-banner .txt { padding-right: 70px; }
 .rw-banner .t1 { font-weight: 700; font-size: 13px; line-height: 17px; }
 .rw-banner .more, .rw-spot .more { visibility: hidden; }
-.rw-logo { position: absolute; right: 20px; bottom: 16px; transform: rotate(10deg); z-index: 1; }
-.rw-logo .tile { width: 56px !important; height: 56px !important; border-radius: 16px !important; background-color: #fff; box-shadow: 0 10px 22px rgba(31,35,40,.16); }
-.rw-free { position: absolute; right: 14px; top: 12px; z-index: 2; height: 20px; padding: 0 8px; border-radius: 10px; background: #1f2328; color: #fff; font: 700 10px/20px "Inter", sans-serif; letter-spacing: .6px; }
+.rw-mark { position: absolute; right: -16px; bottom: -26px; width: 108px; height: 108px; transform: rotate(-14deg); opacity: .32; pointer-events: none; }
+.rw-mark .tile { width: 108px !important; height: 108px !important; border-radius: 30px !important; box-shadow: none !important; }
+.rw-free { position: absolute; right: 14px; top: 14px; z-index: 1; height: 20px; padding: 0 8px; border-radius: 10px; background: #1f2328; color: #fff; font: 700 10px/20px "Inter", sans-serif; letter-spacing: .6px; }
 [hidden] { display: none !important; }
 
 .sec-title { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 16px; height: 16px; }
@@ -612,10 +616,10 @@ function rewardLayout(c) {
   const ctas = `<div class="ctas">${ctasHTML(c.ctas)}</div>`;
   const star = cls => `<svg class="spark ${cls}" viewBox="0 0 10 10"><path d="M5 0C5.4 3.2 6.8 4.6 10 5 6.8 5.4 5.4 6.8 5 10 4.6 6.8 3.2 5.4 0 5 3.2 4.6 4.6 3.2 5 0Z"/></svg>`;
   if (state.layout === 'spotlight') {
-    return `<div class="ac rw rw-spot" style="--acc:${g[2]};background:linear-gradient(100deg, #f3f4f6 45%, ${g[1]})">
+    return `<div class="ac rw rw-spot" style="--acc:${g[2]};background:linear-gradient(100deg, #f3f4f6 40%, ${g[1]})">
       ${text}${ctas}
-      <div class="rw-comp" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="back"></span>
-        <div class="front">${tileHTML(c.tile)}</div><span class="tag">FREE</span>${star('s1')}${star('s2')}</div></div>`;
+      <div class="rw-stage" aria-hidden="true"><span class="beam"></span><span class="lamp"></span><span class="floor"></span><span class="plinth"></span>
+        <div class="hero">${tileHTML(c.tile)}</div>${star('s1')}${star('s2')}${star('s3')}</div></div>`;
   }
   if (state.layout === 'midnight') {
     return `<div class="ac rw rw-night" style="--acc:${g[2]}">
@@ -623,7 +627,7 @@ function rewardLayout(c) {
   }
   return `<div class="ac rw rw-banner" style="background:linear-gradient(110deg, ${g[0]}, ${g[1]})">
     ${text}${ctas}<span class="rw-free">FREE</span>
-    <div class="rw-logo" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
+    <div class="rw-mark" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
 }
 
 function cardHTML(c) {
