@@ -148,12 +148,18 @@ button { font: inherit; color: inherit; }
 @keyframes cta-shimmer { 0% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
 .nba.urgent .btn.red { background: #a80e14; z-index: 0; }
 /* New version: accent backdrop that lifts the whole NBA slot off the page */
-/* Tone follows the card's state: critical = red, upcoming = amber, everything else = grey */
-.nba-slot.shine { --tone: 228,0,0; --wash: #fde6e6; --wash2: #fdeeee; position: relative; padding: 16px 16px 22px; transition: background .3s; background:
-  radial-gradient(140% 100% at 100% 0%, rgba(var(--tone),.12), transparent 65%),
-  linear-gradient(180deg, var(--wash) 0%, var(--wash2) 78%, #fff 100%); }
-.nba-slot.shine[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fdf0d9; --wash2: #fdf5e6; }
-.nba-slot.shine[data-tone="neutral"] { --tone: 80,88,100; --wash: #eceef1; --wash2: #f3f4f6; }
+/* Tone follows the card's state: critical = red, upcoming = amber, everything else = grey.
+   The wash starts at the very top of the screen, runs under the status bar, nav and tabs, and fades out just below the NBA card. */
+.screen { isolation: isolate; --tone: 228,0,0; --wash: #fde6e6; --wash2: #fdeeee; }
+.screen[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fdf0d9; --wash2: #fdf5e6; }
+.screen[data-tone="neutral"] { --tone: 80,88,100; --wash: #eceef1; --wash2: #f3f4f6; }
+.page-tint { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; display: none; transition: background .3s; background:
+  radial-gradient(140% 60% at 100% 0%, rgba(var(--tone),.12), transparent 70%),
+  linear-gradient(180deg, var(--wash) 0%, var(--wash2) 85%, rgba(255,255,255,0) 100%); }
+.screen.tinted .page-tint { display: block; }
+.screen.tinted .statusbar { background: var(--wash); transition: background .3s; }
+.screen.tinted .tabs-rule { background: rgba(var(--tone),.12); }
+.nba-slot.shine { padding: 16px 16px 22px; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 /* Subtle shimmer on every filled CTA (New version) */
 .shine .btn:not(.plain) { position: relative; overflow: hidden; isolation: isolate; z-index: 0; }
@@ -404,7 +410,8 @@ button { font: inherit; color: inherit; }
   <div class="phone-col">
     <div class="phone-fit" id="phoneFit">
       <div class="phone" id="phone" role="img" aria-label="Airtel home screen with the selected Next Best Action card">
-        <div class="screen">
+        <div class="screen" id="screen">
+          <div class="page-tint" id="pageTint" aria-hidden="true"></div>
           <div class="statusbar">
             <img class="sb-time" src="assets/sb-time.svg" alt="">
             <img class="sb-cell" src="assets/sb-cell.svg" alt="">
@@ -825,10 +832,13 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver === 'new');
-  $('slot').dataset.tone = c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
+  $('screen').dataset.tone = c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
+  $('screen').classList.toggle('tinted', state.ver === 'new');
   $('slot').innerHTML = state.show
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
+  { const sc = $('screen'), sl = $('slot');
+    $('pageTint').style.height = (sl.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 28) + 'px'; }
   $('showCard').checked = state.show;
 }
 function render() {
