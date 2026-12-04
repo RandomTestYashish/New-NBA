@@ -227,16 +227,15 @@ button { font: inherit; color: inherit; }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
-/* ---- Rewards waiting header: gold gift, same attention system as the urgent timer ---- */
-.gift-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); color: #e09a00; }
-.gift-wrap::before, .gift-wrap::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; opacity: 0; animation: clock-ripple 2.4s cubic-bezier(.2,.6,.35,1) .6s infinite; }
-.gift-wrap::after { animation-delay: .9s; }
-.gift-ic { position: relative; z-index: 1; width: 17px; height: 17px; display: block; overflow: visible; transform-origin: 50% 60%; animation: clock-ring 2.4s ease-in-out .6s infinite; }
+/* ---- Rewards waiting header: ink gift with a gentle wiggle, in rhythm with the text ---- */
+.gift-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); }
+.gift-ic { width: 17px; height: 17px; display: block; overflow: visible; transform-origin: 50% 90%; animation: gift-nudge 2.4s cubic-bezier(.37,0,.63,1) .6s infinite; }
 .gift-ic .f { fill: currentColor; }
 .gift-ic .r { stroke: #fff; stroke-width: 1.5; fill: none; }
-.gift-ic .lid { transform-box: view-box; transform-origin: 2px 7.6px; animation: gift-peek 2.4s ease-in-out .6s infinite; }
-@keyframes gift-peek { 0%, 24%, 100% { transform: none; } 6% { transform: translateY(-1.6px) rotate(-10deg); } 14% { transform: translateY(-.8px) rotate(-4deg); } }
-@media (prefers-reduced-motion: reduce) { .gift-ic, .gift-ic .lid { animation: none; } .gift-wrap::before, .gift-wrap::after { animation: none; opacity: 0; } }
+.gift-ic .lid { transform-box: view-box; transform-origin: 2px 7.6px; animation: gift-peek 2.4s cubic-bezier(.37,0,.63,1) .6s infinite; }
+@keyframes gift-nudge { 0%, 26%, 100% { transform: none; } 6% { transform: rotate(-6deg); } 13% { transform: rotate(5deg); } 20% { transform: rotate(-2deg); } }
+@keyframes gift-peek { 0%, 22%, 100% { transform: none; } 8% { transform: translateY(-.8px) rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .gift-ic, .gift-ic .lid { animation: none; } }
 /* ---- Rewards waiting header: ellipsis that fills in like "waiting." → "waiting..." ---- */
 .wdots i { font-style: normal; opacity: 0; animation: wdot 2.4s steps(1, end) infinite; }
 .wdots i:nth-child(2) { animation-name: wdot2; } .wdots i:nth-child(3) { animation-name: wdot3; }
