@@ -778,6 +778,8 @@ setInterval(() => {
   });
 }, 1000);
 
+// Right offset per illustration so ~10% of the visible artwork is cut by the card edge
+const BLEED = { 'render-wifi.png': 13.9, 'render-roaming.png': 9.6, 'render-iptv.png': 14.9, 'render-loan.png': 19.8, 'render-cc.png': 16.1 };
 function cardHTML(c) {
   const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
   const gift = state.ver === 'new' && c.head[0] === 'Rewards waiting';
@@ -788,7 +790,7 @@ function cardHTML(c) {
     return `<div class="nba">${head}<div class="ac creative nf" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="num"><b>${esc(c.num)}</b><span>${esc(c.unit)}</span></p><p class="lbl">${esc(c.lbl)}</p></div>
       <div class="ctas">${ctasHTML(c.ctas)}</div>
-      <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
+      <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt="" style="right:${-(BLEED[c.render] || 12)}px"></div></div>`;
   }
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
