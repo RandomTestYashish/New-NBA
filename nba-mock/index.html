@@ -165,6 +165,7 @@ button { font: inherit; color: inherit; }
 .screen.tinted .tab.on .tab-box { box-shadow: 0 1px 3px rgba(31,35,40,.08), inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
 .nba-slot.shine { padding: 16px 16px 22px; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
+.nba-slot.shine.sugg .nba { box-shadow: none; }
 /* Subtle shimmer on every filled CTA (New version) */
 .shine .btn:not(.plain) { position: relative; overflow: hidden; isolation: isolate; z-index: 0; }
 .shine .btn:not(.plain)::after {
@@ -898,6 +899,7 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver === 'new');
+  $('slot').classList.toggle('sugg', c.type === 'suggestion');
   $('slot').style.setProperty('--sbg', c.grad ? c.grad[1] : 'transparent');
   $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
   $('screen').classList.toggle('tinted', state.ver === 'new' && c.type !== 'creative' && c.type !== 'suggestion');
