@@ -227,6 +227,16 @@ button { font: inherit; color: inherit; }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
+/* ---- Rewards waiting header: gold gift, same attention system as the urgent timer ---- */
+.gift-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); color: #e09a00; }
+.gift-wrap::before, .gift-wrap::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: currentColor; opacity: 0; animation: clock-ripple 2.4s cubic-bezier(.2,.6,.35,1) .6s infinite; }
+.gift-wrap::after { animation-delay: .9s; }
+.gift-ic { position: relative; z-index: 1; width: 17px; height: 17px; display: block; overflow: visible; transform-origin: 50% 60%; animation: clock-ring 2.4s ease-in-out .6s infinite; }
+.gift-ic .f { fill: currentColor; }
+.gift-ic .r { stroke: #fff; stroke-width: 1.5; fill: none; }
+.gift-ic .lid { transform-box: view-box; transform-origin: 2px 7.6px; animation: gift-peek 2.4s ease-in-out .6s infinite; }
+@keyframes gift-peek { 0%, 24%, 100% { transform: none; } 6% { transform: translateY(-1.6px) rotate(-10deg); } 14% { transform: translateY(-.8px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .gift-ic, .gift-ic .lid { animation: none; } .gift-wrap::before, .gift-wrap::after { animation: none; opacity: 0; } }
 /* ---- Rewards waiting header: ellipsis that fills in like "waiting." → "waiting..." ---- */
 .wdots i { font-style: normal; opacity: 0; animation: wdot 2.4s steps(1, end) infinite; }
 .wdots i:nth-child(2) { animation-name: wdot2; } .wdots i:nth-child(3) { animation-name: wdot3; }
@@ -694,8 +704,8 @@ function rewardLayout(c) {
 function cardHTML(c) {
   const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
   const gift = state.ver === 'new' && c.head[0] === 'Rewards waiting';
-  const giftHead = `${esc(c.head[0])}<span class="wdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`;
-  const head = `<div class="nba-h"><p class="${urgent ? 'has-pulse' : gift ? 'has-rw' : ''}" style="color:${HEAD[c.head[1]]}">${gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  const giftHead = `<span class="gift-wrap" aria-hidden="true"><svg class="gift-ic" viewBox="0 0 16 16"><rect class="f" x="2" y="7.9" width="12" height="7.4" rx="1.3"/><path class="r" d="M8 7.9v7.4"/><g class="lid"><path class="f" d="M8 4.7C6.9 2 4.2 1.5 4.2 3.3 4.2 4.5 6 4.7 8 4.7ZM8 4.7C9.1 2 11.8 1.5 11.8 3.3 11.8 4.5 10 4.7 8 4.7Z"/><rect class="f" x="1" y="4.6" width="14" height="3.1" rx="1"/><path class="r" d="M8 4.6v3.1"/></g></svg></span><span class="shim">${esc(c.head[0])}<span class="wdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>`;
+  const head = `<div class="nba-h"><p class="${urgent || gift ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
