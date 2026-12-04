@@ -271,13 +271,30 @@ button { font: inherit; color: inherit; }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
-/* ---- Sell header: filled price tag that swings + soft text shimmer ---- */
-.spk-wrap { width: 15px; height: 15px; flex: none; display: grid; place-items: center; margin-left: -.8px; transform: translateY(-1px); }
-.spk { width: 15px; height: 15px; display: block; fill: currentColor; overflow: visible; transform-origin: 85% 15%; animation: tag-swing 3.2s cubic-bezier(.37,0,.63,1) .4s infinite; }
+/* ---- Sell header storyboard (4s loop) ----
+   beat 1  0-14%  tag pops up and swings
+   beat 2  4-24%  confetti bursts out of the tag in the card's colours
+   beat 3 10-40%  text (in the card's gradient) gets a bright sweep and a small bounce
+   beat 4 40-100% calm hold */
+.spk-wrap { position: relative; width: 15px; height: 15px; flex: none; display: grid; place-items: center; margin-left: -.8px; transform: translateY(-1px); color: var(--ink1, currentColor); }
+.spk { width: 15px; height: 15px; display: block; fill: currentColor; overflow: visible; transform-origin: 85% 15%; animation: tag-pop 4s cubic-bezier(.37,0,.63,1) .4s infinite; }
 .spk .hole { fill: #fff; }
-@keyframes tag-swing { 0%, 34%, 100% { transform: none; } 7% { transform: rotate(-16deg); } 15% { transform: rotate(10deg); } 22% { transform: rotate(-5deg); } 28% { transform: rotate(2deg); } }
-.sell-txt { background: linear-gradient(100deg, currentColor 0%, currentColor 40%, #c3c7ce 50%, currentColor 60%, currentColor 100%); background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: cta-shimmer 3.2s cubic-bezier(.37,0,.63,1) .4s infinite; }
-@media (prefers-reduced-motion: reduce) { .spk, .sell-txt, .nf .num b { animation: none; } .sell-txt { -webkit-text-fill-color: currentColor; } }
+@keyframes tag-pop { 0%, 40%, 100% { transform: none; } 5% { transform: translateY(-2px) scale(1.2) rotate(-22deg); } 12% { transform: scale(1.08) rotate(14deg); } 20% { transform: rotate(-7deg); } 28% { transform: rotate(3deg); } }
+.bits { position: absolute; inset: 0; pointer-events: none; }
+.bits i { position: absolute; left: 6px; top: 6px; width: 3.5px; height: 3.5px; border-radius: 50%; opacity: 0; animation: bit 4s cubic-bezier(.2,.7,.3,1) .55s infinite; }
+.bits i:nth-child(1) { background: var(--ink1); --x: -9px; --y: -10px; }
+.bits i:nth-child(2) { background: #f5a524; --x: 10px; --y: -11px; border-radius: 1px; }
+.bits i:nth-child(3) { background: var(--ink2); --x: 13px; --y: 2px; }
+.bits i:nth-child(4) { background: #f5a524; --x: -11px; --y: 4px; width: 3px; height: 3px; }
+.bits i:nth-child(5) { background: var(--ink2); --x: 2px; --y: -14px; width: 2.5px; height: 2.5px; border-radius: 1px; }
+@keyframes bit { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 3% { opacity: 1; } 16% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(90deg); } 24%, 100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), calc(var(--y) * 1.2 + 3px)) scale(.6) rotate(140deg); } }
+.sell-txt { display: inline-block; font-weight: 600; transform-origin: 0% 70%;
+  background: linear-gradient(100deg, var(--ink1) 0%, var(--ink2) 33.3%, color-mix(in srgb, var(--ink2) 45%, #fff) 50%, var(--ink1) 66.7%, var(--ink2) 100%);
+  background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: sell-sweep 4s cubic-bezier(.37,0,.63,1) .4s infinite, sell-bounce 4s cubic-bezier(.37,0,.63,1) .4s infinite; }
+@keyframes sell-sweep { 0%, 10% { background-position: 100% 0; } 40%, 100% { background-position: 0% 0; } }
+@keyframes sell-bounce { 0%, 10%, 40%, 100% { transform: none; } 16% { transform: translateY(-1.5px) scale(1.05); } 24% { transform: translateY(0) scale(.99); } 31% { transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .spk, .bits i, .sell-txt, .nf .num b { animation: none; } .bits { display: none; } }
 /* ---- Upcoming countdown: solid hourglass that turns over now and then ---- */
 .cd-wrap { width: 15px; height: 15px; flex: none; display: grid; place-items: center; margin-left: -2.4px; transform: translateY(-.6px); }
 .hg { width: 14px; height: 14px; display: block; fill: currentColor; transform-origin: 50% 50%; animation: hg-turn 4s cubic-bezier(.65,0,.35,1) 1s infinite; }
@@ -798,7 +815,7 @@ function cardHTML(c) {
   const giftHead = `<span class="gift-wrap" aria-hidden="true"><svg class="gift-ic" viewBox="0 0 16 16"><rect class="f" x="2" y="7.9" width="12" height="7.4" rx="1.3"/><path class="r" d="M8 7.9v7.4"/><g class="lid"><path class="f" d="M8 4.7C6.9 2 4.2 1.5 4.2 3.3 4.2 4.5 6 4.7 8 4.7ZM8 4.7C9.1 2 11.8 1.5 11.8 3.3 11.8 4.5 10 4.7 8 4.7Z"/><rect class="f" x="1" y="4.6" width="14" height="3.1" rx="1"/><path class="r" d="M8 4.6v3.1"/></g></svg></span><span>${esc(c.head[0])}<span class="wdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>`;
   const timed = state.ver === 'new' && TIMERS[c.id];
   const sell = state.ver === 'new' && c.type === 'creative';
-  const sellHead = `<span class="spk-wrap" aria-hidden="true"><svg class="spk" viewBox="0 0 16 16"><path d="M8.6 1.2h5.1c.6 0 1.1.5 1.1 1.1v5.1c0 .3-.1.6-.3.8l-6.6 6.6c-.4.4-1.1.4-1.6 0L1.2 9.7c-.4-.4-.4-1.1 0-1.6l6.6-6.6c.2-.2.5-.3.8-.3Z"/><circle class="hole" cx="11.7" cy="4.3" r="1.3"/></svg></span><span class="sell-txt">${esc(c.head[0])}</span>`;
+  const sellHead = `<span class="spk-wrap" aria-hidden="true" style="--ink1:${c.ink ? c.ink[0] : '#5b6068'};--ink2:${c.ink ? c.ink[1] : '#5b6068'}"><svg class="spk" viewBox="0 0 16 16"><path d="M8.6 1.2h5.1c.6 0 1.1.5 1.1 1.1v5.1c0 .3-.1.6-.3.8l-6.6 6.6c-.4.4-1.1.4-1.6 0L1.2 9.7c-.4-.4-.4-1.1 0-1.6l6.6-6.6c.2-.2.5-.3.8-.3Z"/><circle class="hole" cx="11.7" cy="4.3" r="1.3"/></svg><span class="bits"><i></i><i></i><i></i><i></i><i></i></span></span><span class="sell-txt" style="--ink1:${c.ink ? c.ink[0] : '#5b6068'};--ink2:${c.ink ? c.ink[1] : '#5b6068'}">${esc(c.head[0])}</span>`;
   const head = `<div class="nba-h"><p class="${urgent || gift || timed || sell ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${sell ? sellHead : timed ? cdHTML(c.id, c.head[0]) : gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative' && state.ver === 'new' && c.num) {
     return `<div class="nba">${head}<div class="ac creative nf" style="--ink1:${c.ink[0]};--ink2:${c.ink[1]};background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
