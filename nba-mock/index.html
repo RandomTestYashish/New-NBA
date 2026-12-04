@@ -232,29 +232,38 @@ button { font: inherit; color: inherit; }
 .rw .t1 { white-space: normal; }
 .rw .txt { display: flex; flex-direction: column; gap: 2px; }
 .rw .ctas, .rw .txt { position: relative; z-index: 1; }
-/* Spotlight: copy on the left, hero logo card floating right */
+/* Spotlight: copy left, layered logo composition right */
 .ac.rw-spot { padding: 14px 15px; }
-.rw-spot .txt { padding-right: 78px; }
+.rw-spot .txt { padding-right: 92px; }
 .rw-spot .t1 { font-weight: 700; font-size: 13px; line-height: 17px; }
-.rw-hero { position: absolute; right: 16px; top: 50%; width: 64px; height: 64px; transform: translateY(-50%) rotate(-6deg); z-index: 1; }
-.rw-hero .tile { width: 64px !important; height: 64px !important; border-radius: 18px !important; background-color: #fff; box-shadow: 0 10px 24px rgba(31,35,40,.18), inset 0 0 0 .5px rgba(0,0,0,.06); }
-.rw-hero::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); z-index: -1; }
-/* Coupon: logo stub | perforation | body */
-.ac.rw-coupon { flex-direction: row; padding: 0; background: #f3f4f6; }
-.rw-stub { width: 78px; flex: none; display: grid; place-items: center; }
-.rw-stub .tile { width: 44px !important; height: 44px !important; border-radius: 12px !important; background-color: #fff; box-shadow: 0 4px 12px rgba(31,35,40,.10); }
-.rw-perf { position: relative; flex: none; width: 0; margin: 10px 0; border-left: 1.5px dashed #cfd3da; }
-.rw-perf::before, .rw-perf::after { content: ""; position: absolute; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
-.rw-perf::before { top: -17px; } .rw-perf::after { bottom: -17px; }
-.rw-body { flex: 1; min-width: 0; padding: 13px 10px 13px 14px; display: flex; flex-direction: column; justify-content: space-between; }
-/* Banner: gradient, ghosted oversized logo watermark + FREE sticker */
+.rw-comp { position: absolute; right: 10px; top: 50%; width: 100px; height: 96px; transform: translateY(-50%); z-index: 1; pointer-events: none; }
+.rw-comp .halo { position: absolute; left: 6px; top: 4px; width: 88px; height: 88px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0)); }
+.rw-comp .ring { position: absolute; left: 14px; top: 12px; width: 72px; height: 72px; border-radius: 50%; border: 1px dashed var(--acc); opacity: .35; }
+.rw-comp .back { position: absolute; left: 42px; top: 10px; width: 44px; height: 44px; border-radius: 13px; background: var(--acc); opacity: .9; transform: rotate(16deg); box-shadow: 0 6px 14px rgba(31,35,40,.12); }
+.rw-comp .front { position: absolute; left: 18px; top: 24px; transform: rotate(-8deg); }
+.rw-comp .front .tile { width: 56px !important; height: 56px !important; border-radius: 16px !important; background-color: #fff; box-shadow: 0 10px 22px rgba(31,35,40,.2), inset 0 0 0 .5px rgba(0,0,0,.06); }
+.rw-comp .tag { position: absolute; left: 4px; top: 14px; height: 16px; padding: 0 6px; border-radius: 8px; background: #1f2328; color: #fff; font: 700 8.5px/16px "Inter", sans-serif; letter-spacing: .5px; transform: rotate(-8deg); box-shadow: 0 3px 8px rgba(31,35,40,.2); }
+.rw-comp .spark { position: absolute; width: 10px; height: 10px; fill: var(--acc); }
+.rw-comp .spark.s1 { right: 4px; bottom: 14px; } .rw-comp .spark.s2 { left: 2px; bottom: 8px; width: 7px; height: 7px; opacity: .7; }
+/* Midnight: dark premium card, brand glow behind the logo */
+.ac.rw-night { padding: 14px 15px; background: #17191d; }
+.rw-night::before { content: ""; position: absolute; right: -40px; top: -40px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .45; }
+.rw-night .txt { padding-right: 70px; }
+.rw-night .t1 { color: #fff; font-weight: 700; font-size: 13px; line-height: 17px; }
+.rw-night .t2 { color: rgba(255,255,255,.66); }
+.rw-night .btn.dark { background: #fff; color: #17191d; }
+.rw-night .lnk { color: rgba(255,255,255,.82); }
+.rw-night .more { filter: invert(1); opacity: .7; }
+.rw-night .rw-badge { position: absolute; right: 16px; top: 16px; z-index: 1; }
+.rw-night .rw-badge .tile { width: 48px !important; height: 48px !important; border-radius: 14px !important; background-color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 8px 24px rgba(0,0,0,.45); }
+/* Banner: brand gradient, full tilted logo + FREE tag */
 .ac.rw-banner { padding: 14px 15px; }
-.rw-banner .txt { padding-right: 70px; }
+.rw-banner .txt { padding-right: 76px; }
 .rw-banner .t1 { font-weight: 700; font-size: 13px; line-height: 17px; }
-.rw-banner .more { visibility: hidden; }
-.rw-mark { position: absolute; right: -38px; bottom: -52px; width: 120px; height: 120px; transform: rotate(-14deg); opacity: .13; filter: grayscale(.2); pointer-events: none; }
-.rw-mark .tile { width: 120px !important; height: 120px !important; border-radius: 34px !important; box-shadow: none !important; }
-.rw-free { position: absolute; right: 14px; top: 14px; z-index: 1; height: 20px; padding: 0 8px; border-radius: 10px; background: #1f2328; color: #fff; font: 700 10px/20px "Inter", sans-serif; letter-spacing: .6px; }
+.rw-banner .more, .rw-spot .more { visibility: hidden; }
+.rw-logo { position: absolute; right: 20px; bottom: 16px; transform: rotate(10deg); z-index: 1; }
+.rw-logo .tile { width: 56px !important; height: 56px !important; border-radius: 16px !important; background-color: #fff; box-shadow: 0 10px 22px rgba(31,35,40,.16); }
+.rw-free { position: absolute; right: 14px; top: 12px; z-index: 2; height: 20px; padding: 0 8px; border-radius: 10px; background: #1f2328; color: #fff; font: 700 10px/20px "Inter", sans-serif; letter-spacing: .6px; }
 [hidden] { display: none !important; }
 
 .sec-title { display: flex; align-items: flex-start; justify-content: space-between; padding: 0 16px; height: 16px; }
@@ -588,32 +597,33 @@ function ctasHTML(ctas) {
 const LAYOUTS = [
   { id: 'default', name: 'Default (Figma)' },
   { id: 'spotlight', name: 'Spotlight' },
-  { id: 'coupon', name: 'Coupon' },
+  { id: 'midnight', name: 'Midnight' },
   { id: 'banner', name: 'Banner' },
 ];
 // Soft brand tints for each reward (light, so dark text stays readable)
 const BRAND = {
-  netflix: ['#fdf2f2', '#f5d8da'],
-  adobe: ['#f8f1fd', '#e7dbf7'],
-  duolingo: ['#f1f9ea', '#d7efc4'],
+  netflix: ['#fdf2f2', '#f5d8da', '#e50914'],
+  adobe: ['#f8f1fd', '#e7dbf7', '#9b4dff'],
+  duolingo: ['#f1f9ea', '#d7efc4', '#58cc02'],
 };
 function rewardLayout(c) {
-  const g = BRAND[c.id] || ['#f3f4f6', '#e4e6ea'];
+  const g = BRAND[c.id] || ['#f3f4f6', '#e4e6ea', '#5b6068'];
   const text = `<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>`;
   const ctas = `<div class="ctas">${ctasHTML(c.ctas)}</div>`;
+  const star = cls => `<svg class="spark ${cls}" viewBox="0 0 10 10"><path d="M5 0C5.4 3.2 6.8 4.6 10 5 6.8 5.4 5.4 6.8 5 10 4.6 6.8 3.2 5.4 0 5 3.2 4.6 4.6 3.2 5 0Z"/></svg>`;
   if (state.layout === 'spotlight') {
-    return `<div class="ac rw rw-spot" style="background:linear-gradient(100deg, #f3f4f6 45%, ${g[1]})">
-      ${text}${ctas}<div class="rw-hero" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
+    return `<div class="ac rw rw-spot" style="--acc:${g[2]};background:linear-gradient(100deg, #f3f4f6 45%, ${g[1]})">
+      ${text}${ctas}
+      <div class="rw-comp" aria-hidden="true"><span class="halo"></span><span class="ring"></span><span class="back"></span>
+        <div class="front">${tileHTML(c.tile)}</div><span class="tag">FREE</span>${star('s1')}${star('s2')}</div></div>`;
   }
-  if (state.layout === 'coupon') {
-    return `<div class="ac rw rw-coupon">
-      <div class="rw-stub" style="background:linear-gradient(160deg, ${g[0]}, ${g[1]})">${tileHTML(c.tile)}</div>
-      <div class="rw-perf" aria-hidden="true"></div>
-      <div class="rw-body">${text}${ctas}</div></div>`;
+  if (state.layout === 'midnight') {
+    return `<div class="ac rw rw-night" style="--acc:${g[2]}">
+      ${text}${ctas}<div class="rw-badge" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
   }
   return `<div class="ac rw rw-banner" style="background:linear-gradient(110deg, ${g[0]}, ${g[1]})">
     ${text}${ctas}<span class="rw-free">FREE</span>
-    <div class="rw-mark" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
+    <div class="rw-logo" aria-hidden="true">${tileHTML(c.tile)}</div></div>`;
 }
 
 function cardHTML(c) {
