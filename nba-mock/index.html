@@ -122,9 +122,14 @@ button { font: inherit; color: inherit; }
 /* Soft shimmer across the label */
 /* Character wave: each letter scales up and back in place, one after another */
 .shim { white-space: pre; }
-.shim .ch { display: inline-block; transform-origin: 50% 80%; will-change: transform; animation: char-pop 3s cubic-bezier(.45,0,.55,1) infinite; }
+/* Quick glint that travels across the word, then a long calm rest (4.8s cycle = two ripple cycles) */
+.shim .ch { display: inline-block; will-change: transform, opacity; animation: char-glint 4.8s infinite; }
 .shim .ch.sp { animation: none; }
-@keyframes char-pop { 0%, 24%, 100% { transform: translateY(0) scale(1); } 12% { transform: translateY(-.6px) scale(1.13); } }
+@keyframes char-glint {
+  0% { transform: translateY(0); opacity: 1; animation-timing-function: cubic-bezier(.33,0,.2,1); }
+  4.5% { transform: translateY(-2px); opacity: .5; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  14%, 100% { transform: translateY(0); opacity: 1; }
+}
 
 @keyframes shimmer { 0% { background-position: 100% 0; } 55%, 100% { background-position: 0% 0; } }
 /* Same soft sweep across the red CTA */
@@ -528,7 +533,7 @@ const TRIM_SVG = '<svg class="trim" aria-hidden="true">'
 function charsHTML(text) {
   return [...text].map((ch, i) => ch === ' '
     ? '<span class="ch sp" aria-hidden="true"> </span>'
-    : `<span class="ch" aria-hidden="true" style="animation-delay:${(0.4 + i * 0.035).toFixed(3)}s">${esc(ch)}</span>`).join('');
+    : `<span class="ch" aria-hidden="true" style="animation-delay:${(0.6 + i * 0.028).toFixed(3)}s">${esc(ch)}</span>`).join('');
 }
 
 function tileHTML(t) {
