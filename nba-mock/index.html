@@ -156,9 +156,13 @@ button { font: inherit; color: inherit; }
 .screen[data-tone="credit"] { --tone: 37,99,235; --wash: #ebf2ff; --washR: #e8f7ee; }
 .page-tint { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; display: none;
   background: linear-gradient(90deg, var(--wash), var(--washR, var(--wash)));
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.75) 55%, transparent 100%); }
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 80%, transparent 100%); }
 .screen.tinted .page-tint { display: block; }
 .screen.tinted .tabs-rule { background: rgba(var(--tone),.14); }
+.screen.tinted .statusbar { background: linear-gradient(90deg, var(--wash), var(--washR, var(--wash))); }
+/* On the tint, header tiles turn white so the nav keeps its contrast */
+.screen.tinted .tab-box { background: #fff; box-shadow: 0 1px 3px rgba(31,35,40,.06), inset 0 0 0 1px rgba(31,35,40,.05); }
+.screen.tinted .tab.on .tab-box { box-shadow: 0 1px 3px rgba(31,35,40,.08), inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
 .nba-slot.shine { padding: 16px 16px 22px; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 /* Subtle shimmer on every filled CTA (New version) */
@@ -838,9 +842,8 @@ function renderSlot() {
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
   { const sc = $('screen'), sl = $('slot');
-    const top = sl.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
-    $('pageTint').style.top = top + 'px';
-    $('pageTint').style.height = (sl.getBoundingClientRect().height + 28) + 'px'; }
+    $('pageTint').style.top = '0px';
+    $('pageTint').style.height = (sl.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 28) + 'px'; }
   $('showCard').checked = state.show;
 }
 function render() {
