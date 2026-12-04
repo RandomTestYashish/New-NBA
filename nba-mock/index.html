@@ -262,10 +262,9 @@ button { font: inherit; color: inherit; }
 .nf .num span { font: 600 11.5px/14px "Inter", sans-serif; color: #3f444b; }
 .creative.nf .render { right: -22px; top: -4px; width: 150px; height: 66px; object-fit: contain; object-position: right center; }
 .creative.nf .glow { left: auto; right: -30px; top: -26px; }
-.ac.creative.nf { background: none !important; padding: 6px 2px 4px 12px; overflow: visible; }
-.nba:has(.nf) { overflow: hidden; }
-.ac.creative.nf .glow { display: none; }
-.nba-slot.shine .nba:has(.nf) { box-shadow: none; }
+/* Sell (New): no outer card — the coloured box stands on its own */
+.nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-left: 0; padding-right: 0; padding-bottom: 0; }
+.nba:has(.nf) .nba-h { padding-left: 2px; padding-right: 0; }
 .nf .num b { background: linear-gradient(90deg, var(--ink1), var(--ink2), var(--ink1)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: num-flow 3.2s linear infinite; }
 @keyframes num-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 .nf .lbl { margin: 0; font: 400 11px/13px "Inter", sans-serif; color: #5b6068; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -802,10 +801,10 @@ function cardHTML(c) {
   const sellHead = `<span class="spk-wrap" aria-hidden="true"><svg class="spk" viewBox="0 0 16 16"><path d="M8.6 1.2h5.1c.6 0 1.1.5 1.1 1.1v5.1c0 .3-.1.6-.3.8l-6.6 6.6c-.4.4-1.1.4-1.6 0L1.2 9.7c-.4-.4-.4-1.1 0-1.6l6.6-6.6c.2-.2.5-.3.8-.3Z"/><circle class="hole" cx="11.7" cy="4.3" r="1.3"/></svg></span><span class="sell-txt">${esc(c.head[0])}</span>`;
   const head = `<div class="nba-h"><p class="${urgent || gift || timed || sell ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${sell ? sellHead : timed ? cdHTML(c.id, c.head[0]) : gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative' && state.ver === 'new' && c.num) {
-    return `<div class="nba">${head}<div class="ac creative nf" style="--ink1:${c.ink[0]};--ink2:${c.ink[1]}">
+    return `<div class="nba">${head}<div class="ac creative nf" style="--ink1:${c.ink[0]};--ink2:${c.ink[1]};background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="num"><b>${esc(c.num)}</b><span>${esc(c.unit)}</span></p><p class="lbl">${esc(c.lbl)}</p></div>
       <div class="ctas">${ctasHTML(c.ctas)}</div>
-      <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt="" style="right:${-((BLEED[c.render] || 12) + 10)}px"></div></div>`;
+      <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt="" style="right:${-(BLEED[c.render] || 12)}px"></div></div>`;
   }
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
