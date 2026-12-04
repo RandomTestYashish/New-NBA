@@ -522,8 +522,7 @@ function cardHTML(c) {
       <div class="ctas">${ctasHTML(c.ctas)}</div>
       <img class="glow" src="${A}glow-wifi.svg" alt=""><img class="render" src="${A + c.render}" alt=""></div></div>`;
   }
-  const trim = urgent ? TRIM_SVG : '';
-  return `<div class="nba${urgent ? " urgent" : ""}">${trim}${head}<div class="ac" style="background:${BG[c.type]}">
+  return `<div class="nba${urgent ? " urgent" : ""}">${head}<div class="ac" style="background:${BG[c.type]}">
     <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
     <div class="ctas">${ctasHTML(c.ctas)}</div></div></div>`;
 }
