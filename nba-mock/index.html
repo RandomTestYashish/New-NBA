@@ -251,17 +251,16 @@ button { font: inherit; color: inherit; }
 @keyframes rw-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes rw-twinkle { 0%,100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .rw-stage .hero, .rw-stage .spark { animation: none; } }
-/* Midnight: dark premium card, brand glow behind a framed logo */
-.ac.rw-night { background: #17191d; }
-.rw-night::before { content: ""; position: absolute; left: -50px; top: -50px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .45; }
-.rw-night .rw-vis { width: 80px; display: flex; justify-content: center; padding-top: 15px; box-sizing: border-box; }
-.rw-night .rw-badge { position: relative; align-self: flex-start; padding: 3px; border-radius: 17px; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 24px var(--acc); }
-.rw-night .rw-badge .tile { width: 46px !important; height: 46px !important; border-radius: 14px !important; background-color: #fff; }
-.rw-night .t1 { color: #fff; }
-.rw-night .t2 { color: rgba(255,255,255,.66); }
-.rw-night .btn.dark { background: #fff; color: #17191d; }
-.rw-night .lnk { color: rgba(255,255,255,.82); }
-.rw-night .more { filter: brightness(0) invert(1); }
+/* Midnight: exact default Figma layout, only the colours go dark */
+.ac.night { background: #17191d; }
+.ac.night::before { content: ""; position: absolute; left: -50px; top: -60px; width: 170px; height: 170px; border-radius: 50%; background: radial-gradient(closest-side, var(--acc), transparent); opacity: .4; pointer-events: none; }
+.ac.night > * { position: relative; }
+.night .tile { box-shadow: 0 0 0 1px rgba(255,255,255,.22) !important; }
+.night .t1 { color: #fff; }
+.night .t2 { color: rgba(255,255,255,.66); }
+.night .btn.dark { background: #fff; color: #17191d; }
+.night .lnk { color: rgba(255,255,255,.82); }
+.night .more { filter: brightness(0) invert(1); }
 /* Banner: brand gradient, tilted logo on a soft white disc */
 .rw-banner .rw-vis { width: 92px; }
 .rw-disc { position: absolute; left: -26px; top: 50%; width: 118px; height: 118px; margin-top: -59px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,.35) 70%, rgba(255,255,255,0)); }
@@ -620,7 +619,9 @@ function rewardLayout(c) {
         <div class="hero">${tileHTML(c.tile)}</div>${star('s1')}${star('s2')}${star('s3')}</div></div>${body}</div>`;
   }
   if (state.layout === 'midnight') {
-    return `<div class="ac rw rw-night" style="--acc:${g[2]}"><div class="rw-vis"><div class="rw-badge" aria-hidden="true">${tileHTML(c.tile)}</div></div>${body}</div>`;
+    return `<div class="ac night" style="--acc:${g[2]}">
+      <div class="ac-c">${tileHTML(c.tile)}<div class="txt"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div></div>
+      <div class="ctas">${ctasHTML(c.ctas)}</div></div>`;
   }
   return `<div class="ac rw rw-banner" style="background:linear-gradient(110deg, ${g[1]}, ${g[0]} 60%)">
     <div class="rw-vis" aria-hidden="true"><span class="rw-disc"></span><div class="rw-logo">${tileHTML(c.tile)}</div></div>${body}</div>`;
