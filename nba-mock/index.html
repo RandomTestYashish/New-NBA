@@ -266,11 +266,8 @@ button { font: inherit; color: inherit; }
 .nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-bottom: 0; }
 .nba-slot.shine:has(.nf) { padding-bottom: 0; }
 @keyframes num-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
-/* Soft coloured shadow, and slow colour light drifting inside the box */
-.ac.creative.nf { background: linear-gradient(90deg, var(--g0), var(--g1));
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink1) 8%, transparent),
-              0 6px 14px -4px color-mix(in srgb, var(--ink1) 16%, transparent),
-              0 16px 32px -12px color-mix(in srgb, var(--ink2) 22%, transparent); }
+/* Slow colour light drifting inside the box */
+.ac.creative.nf { background: linear-gradient(90deg, var(--g0), var(--g1)); box-shadow: none; }
 .ac.creative.nf::before { content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
   background: radial-gradient(38% 46% at 30% 40%, color-mix(in srgb, var(--ink1) 20%, transparent), transparent 70%),
               radial-gradient(34% 42% at 70% 62%, color-mix(in srgb, var(--ink2) 18%, transparent), transparent 70%);
