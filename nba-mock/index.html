@@ -147,6 +147,18 @@ button { font: inherit; color: inherit; }
 }
 @keyframes cta-shimmer { 0% { background-position: 100% 0; } 65%, 100% { background-position: 0% 0; } }
 .nba.urgent .btn.red { background: #a80e14; z-index: 0; }
+/* Subtle shimmer on every filled CTA (New version) */
+.shine .btn:not(.plain) { position: relative; overflow: hidden; isolation: isolate; z-index: 0; }
+.shine .btn:not(.plain)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.1) 40%, rgba(255,255,255,.26) 50%, rgba(255,255,255,.1) 60%, transparent 70%);
+  background-size: 300% 100%; background-position: 100% 0;
+  animation: cta-shimmer 5.2s cubic-bezier(.37,0,.63,1) 1s infinite;
+}
+.shine .btn.soft::after, .shine .night .btn.dark::after, .shine .rv-content.dark .btn.dark::after, .shine .btn.outline::after {
+  background-image: linear-gradient(100deg, transparent 30%, rgba(31,35,40,.03) 40%, rgba(31,35,40,.07) 50%, rgba(31,35,40,.03) 60%, transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) { .shine .btn::after { animation: none; display: none; } }
 .trim .still { display: none; }
 .nba-h p.has-pulse { display: flex; align-items: center; gap: 6px; }
 /* Line clock: minute hand sweeps to signal urgency */
@@ -227,21 +239,16 @@ button { font: inherit; color: inherit; }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
-/* ---- Upcoming countdown: filled hourglass + live time left ---- */
+/* ---- Upcoming countdown: solid hourglass that turns over now and then ---- */
 .cd-wrap { width: 16px; height: 16px; flex: none; display: grid; place-items: center; margin-left: -1.5px; transform: translateY(-.8px); }
-.hg { width: 16px; height: 16px; display: block; overflow: visible; }
-.hg .f { fill: currentColor; }
-.hg .sand { fill: #fff; }
-.hg .drop { fill: #fff; transform-box: view-box; }
-.hg .drop.fall { animation: hg-drop .9s cubic-bezier(.5,0,.8,.6); }
-@keyframes hg-drop { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(2.6px); opacity: 1; } 100% { transform: translateY(2.8px); opacity: 0; } }
-.hg.flip { animation: hg-flip .7s cubic-bezier(.65,0,.35,1); transform-origin: 50% 50%; }
-@keyframes hg-flip { from { transform: rotate(0); } to { transform: rotate(180deg); } }
+.hg { width: 16px; height: 16px; display: block; fill: currentColor; transform-origin: 50% 50%; animation: hg-turn 4s cubic-bezier(.65,0,.35,1) 1s infinite; }
+@keyframes hg-turn { 0% { transform: rotate(0); } 18%, 100% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .hg { animation: none; } }
 .cd { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cd b { font-weight: inherit; display: inline-block; }
 .cd b.roll { animation: cd-roll .35s cubic-bezier(.2,.8,.3,1); }
 @keyframes cd-roll { from { transform: translateY(-45%); opacity: .2; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .hg .drop.fall, .hg.flip, .cd b.roll { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cd b.roll { animation: none; } }
 /* ---- Rewards waiting header: ink gift with a gentle wiggle, in rhythm with the text ---- */
 .gift-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); }
 .gift-ic { width: 17px; height: 17px; display: block; overflow: visible; }
@@ -731,7 +738,7 @@ function cdParts(id) {
 function cdHTML(id, label) {
   const p = cdParts(id);
   const prefix = label.replace(/\s*\d+\s*days?/i, '').trim();
-  return `<span class="cd-wrap" aria-hidden="true"><svg class="hg" viewBox="0 0 16 16"><rect class="f" x="2.6" y="1" width="10.8" height="1.9" rx=".7"/><rect class="f" x="2.6" y="13.1" width="10.8" height="1.9" rx=".7"/><path class="f" d="M4 2.6h8v1.8c0 1.9-1.6 3-3.1 3.6 1.5.6 3.1 1.7 3.1 3.6v1.8H4v-1.8c0-1.9 1.6-3 3.1-3.6C5.6 7.4 4 6.3 4 4.4z"/><path class="sand" d="M5.7 4.8h4.6c-.4.9-1.3 1.5-2.3 1.9-1-.4-1.9-1-2.3-1.9z"/><path class="sand" d="M5.3 12.3c.6-1.1 1.6-1.6 2.7-1.8 1.1.2 2.1.7 2.7 1.8z"/><circle class="drop" cx="8" cy="7.6" r=".55"/></svg></span><span class="cd" data-cd="${id}">${esc(prefix)} <b data-u="h">${p.h}</b>h <b data-u="m">${p.m}</b>m <b data-u="s">${p.s}</b>s</span>`;
+  return `<span class="cd-wrap" aria-hidden="true"><svg class="hg" viewBox="0 0 16 16"><path d="M3.2 1h9.6a.8.8 0 0 1 0 1.6h-.7v1.7c0 2-1.4 3.1-2.9 3.7 1.5.6 2.9 1.7 2.9 3.7v1.7h.7a.8.8 0 0 1 0 1.6H3.2a.8.8 0 0 1 0-1.6h.7v-1.7c0-2 1.4-3.1 2.9-3.7-1.5-.6-2.9-1.7-2.9-3.7V2.6h-.7a.8.8 0 0 1 0-1.6Z"/></svg></span><span class="cd" data-cd="${id}">${esc(prefix)} <b data-u="h">${p.h}</b>h <b data-u="m">${p.m}</b>m</span>`;
 }
 setInterval(() => {
   document.querySelectorAll('[data-cd]').forEach(el => {
@@ -740,12 +747,6 @@ setInterval(() => {
       const v = String(p[b.dataset.u]);
       if (b.textContent !== v) { b.textContent = v; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
     });
-    const hg = el.parentNode.querySelector('.hg');
-    if (hg) {
-      const drop = hg.querySelector('.drop');
-      drop.classList.remove('fall'); void drop.getBoundingClientRect(); drop.classList.add('fall');
-      if (p.s === '59') { hg.classList.remove('flip'); void hg.getBoundingClientRect(); hg.classList.add('flip'); }
-    }
   });
 }, 1000);
 
@@ -815,6 +816,7 @@ function renderFilters() {
 }
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
+  $('slot').classList.toggle('shine', state.ver === 'new');
   $('slot').innerHTML = state.show
     ? cardHTML(c)
     : `<button class="nba-restore" type="button" data-restore>Card dismissed · tap to bring it back</button>`;
