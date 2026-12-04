@@ -255,7 +255,7 @@ button { font: inherit; color: inherit; }
 .creative .t2 { line-height: 13px; }
 .creative .ctas { position: relative; z-index: 1; }
 /* Number first (New version): the number is the headline */
-.ac.creative.nf { height: auto; padding: 15px 12px 15px 15px; gap: 14px; justify-content: flex-start; }
+.ac.creative.nf { height: 108px; padding: 13px 12px 13px 15px; gap: 14px; justify-content: flex-start; }
 .creative.nf .ctx { gap: 3px; }
 .nf .num { margin: 0; display: flex; align-items: baseline; gap: 5px; color: #1f2328; }
 .nf .num b { font: 800 22px/22px "Inter", sans-serif; letter-spacing: -.4px; }
@@ -263,8 +263,8 @@ button { font: inherit; color: inherit; }
 .creative.nf .render { right: -22px; top: -4px; width: 150px; height: 66px; object-fit: contain; object-position: right center; }
 .creative.nf .glow { left: auto; right: -30px; top: -26px; }
 /* Sell (New): no outer card — the coloured box stands on its own */
-.nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-left: 0; padding-right: 0; padding-bottom: 0; }
-.nba:has(.nf) .nba-h { padding-left: 2px; padding-right: 0; }
+.nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-bottom: 0; }
+.nba-slot.shine:has(.nf) { padding-bottom: 0; }
 .nf .num b { background: linear-gradient(90deg, var(--ink1), var(--ink2), var(--ink1)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: num-flow 3.2s linear infinite; }
 @keyframes num-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 .nf .lbl { margin: 0; font: 400 11px/13px "Inter", sans-serif; color: #5b6068; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -289,10 +289,9 @@ button { font: inherit; color: inherit; }
 .bits i:nth-child(5) { background: var(--ink2); --x: 2px; --y: -14px; width: 2.5px; height: 2.5px; border-radius: 1px; }
 @keyframes bit { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 3% { opacity: 1; } 16% { opacity: 1; transform: translate(var(--x), var(--y)) scale(1) rotate(90deg); } 24%, 100% { opacity: 0; transform: translate(calc(var(--x) * 1.2), calc(var(--y) * 1.2 + 3px)) scale(.6) rotate(140deg); } }
 .sell-txt { display: inline-block; font-weight: 600; transform-origin: 0% 70%;
-  background: linear-gradient(100deg, var(--ink1) 0%, var(--ink2) 33.3%, color-mix(in srgb, var(--ink2) 45%, #fff) 50%, var(--ink1) 66.7%, var(--ink2) 100%);
-  background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-  animation: sell-sweep 4s cubic-bezier(.37,0,.63,1) .4s infinite, sell-bounce 4s cubic-bezier(.37,0,.63,1) .4s infinite; }
-@keyframes sell-sweep { 0%, 10% { background-position: 100% 0; } 40%, 100% { background-position: 0% 0; } }
+  background: linear-gradient(90deg, var(--ink1), var(--ink2), var(--ink1)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: sell-flow 3s linear infinite, sell-bounce 4s cubic-bezier(.37,0,.63,1) .4s infinite; }
+@keyframes sell-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 @keyframes sell-bounce { 0%, 10%, 40%, 100% { transform: none; } 16% { transform: translateY(-1.5px) scale(1.05); } 24% { transform: translateY(0) scale(.99); } 31% { transform: scale(1.015); } }
 @media (prefers-reduced-motion: reduce) { .spk, .bits i, .sell-txt, .nf .num b { animation: none; } .bits { display: none; } }
 /* ---- Upcoming countdown: solid hourglass that turns over now and then ---- */
