@@ -153,11 +153,12 @@ button { font: inherit; color: inherit; }
 .screen { isolation: isolate; --tone: 228,0,0; --wash: #fff5f5; --wash2: #fffafa; }
 .screen[data-tone="upcoming"] { --tone: 230,140,0; --wash: #fffaf0; --wash2: #fffcf7; }
 .screen[data-tone="neutral"] { --tone: 80,88,100; --wash: #f7f8f9; --wash2: #fbfbfc; }
-.page-tint { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; display: none; transition: background .3s; background:
-  radial-gradient(140% 60% at 100% 0%, rgba(var(--tone),.04), transparent 70%),
-  linear-gradient(180deg, var(--wash) 0%, var(--wash2) 85%, rgba(255,255,255,0) 100%); }
+.screen[data-tone="credit"] { --tone: 37,99,235; --wash: #f1f6ff; --washR: #eefaf3; }
+.page-tint { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; display: none;
+  background: linear-gradient(90deg, var(--wash), var(--washR, var(--wash)));
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%); }
 .screen.tinted .page-tint { display: block; }
-.screen.tinted .statusbar { background: var(--wash); transition: background .3s; }
+.screen.tinted .statusbar { background: linear-gradient(90deg, var(--wash), var(--washR, var(--wash))); }
 .screen.tinted .tabs-rule { background: rgba(var(--tone),.08); }
 .nba-slot.shine { padding: 16px 16px 22px; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
@@ -528,7 +529,7 @@ const CARDS = [
   { id: 'credit-report', cat: 'serve', type: 'suggestion', head: ['For you', 'grey'],
     tile: { img: 'tile-credit-score.png', fit: 'fill' },
     t1: 'Check your free credit report', t2: 'See your CIBIL score in 2 minutes',
-    ctas: [['Check score', 'soft'], ['Details', 'lnk']] },
+    ctas: [['Check score', 'dark'], ['Details', 'lnk']] },
 
   { id: 'home-wifi', cat: 'sell', type: 'creative', head: ['New for you', 'grey'], grad: ['#f1f5fc', '#d3e1f5'], render: 'render-wifi.png',
     t1: 'Home Wi-Fi from ₹499 a month', t2: 'Free installation in 48 hours', ctas: [['Book now', 'dark'], ['See plans', 'lnk']] },
@@ -832,7 +833,7 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver === 'new');
-  $('screen').dataset.tone = c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
+  $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
   $('screen').classList.toggle('tinted', state.ver === 'new');
   $('slot').innerHTML = state.show
     ? cardHTML(c)
