@@ -227,6 +227,16 @@ button { font: inherit; color: inherit; }
 .creative .glow { position: absolute; left: 225.6px; top: -20.4px; width: 104px; height: 104px; pointer-events: none; }
 .creative .render { position: absolute; right: 12px; top: 3px; width: 62px; height: 57px; object-fit: contain; pointer-events: none; }
 
+/* ---- Upcoming countdown: quiet line timer + live hours left ---- */
+.cd-wrap { width: 16px; height: 16px; flex: none; display: grid; place-items: center; margin-left: -1.5px; transform: translateY(-.6px); }
+.tmr { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; overflow: visible; }
+.tmr .hand { transform-box: view-box; transform-origin: 8px 9.3px; transition: transform .35s cubic-bezier(.3,1.5,.5,1); }
+.tmr .pin { fill: currentColor; stroke: none; }
+.cd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cd b { font-weight: 600; display: inline-block; }
+.cd b.roll { animation: cd-roll .35s cubic-bezier(.2,.8,.3,1); }
+@keyframes cd-roll { from { transform: translateY(-45%); opacity: .2; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tmr .hand { transition: none; } .cd b.roll { animation: none; } }
 /* ---- Rewards waiting header: ink gift with a gentle wiggle, in rhythm with the text ---- */
 .gift-wrap { position: relative; width: 17px; height: 17px; flex: none; display: grid; place-items: center; margin-left: -1.8px; transform: translateY(-1.2px); }
 .gift-ic { width: 17px; height: 17px; display: block; overflow: visible; }
@@ -705,11 +715,36 @@ function rewardLayout(c) {
   return `<div class="ac rv rv-${state.layout}" style="${style}">${inner}</div>`;
 }
 
+// ---------- Upcoming countdowns (New version) ----------
+const TIMERS = { 'cc-bill': 2 * 86400, 'coins-expiring': 3 * 86400 };
+const T0 = Date.now();
+const pad = n => String(n).padStart(2, '0');
+function cdParts(id) {
+  const left = Math.max(0, TIMERS[id] - 1 - Math.floor((Date.now() - T0) / 1000));
+  return { h: Math.floor(left / 3600), m: pad(Math.floor(left % 3600 / 60)), s: pad(left % 60), el: Math.floor((Date.now() - T0) / 1000) };
+}
+function cdHTML(id) {
+  const p = cdParts(id);
+  return `<span class="cd-wrap" aria-hidden="true"><svg class="tmr" viewBox="0 0 16 16"><path d="M6.4 1.2h3.2M8 1.2v2"/><path d="M12.6 4.4l.9-.9"/><circle cx="8" cy="9.3" r="5.6"/><path class="hand" d="M8 9.3V6.1" style="transform:rotate(${p.el * 6}deg)"/><circle class="pin" cx="8" cy="9.3" r=".9"/></svg></span><span class="cd" data-cd="${id}"><b data-u="h">${p.h}</b>h <b data-u="m">${p.m}</b>m <b data-u="s">${p.s}</b>s left</span>`;
+}
+setInterval(() => {
+  document.querySelectorAll('[data-cd]').forEach(el => {
+    const p = cdParts(el.dataset.cd);
+    el.querySelectorAll('b').forEach(b => {
+      const v = String(p[b.dataset.u]);
+      if (b.textContent !== v) { b.textContent = v; b.classList.remove('roll'); void b.offsetWidth; b.classList.add('roll'); }
+    });
+    const hand = el.parentNode.querySelector('.tmr .hand');
+    if (hand) hand.style.transform = `rotate(${p.el * 6}deg)`;
+  });
+}, 1000);
+
 function cardHTML(c) {
   const urgent = state.ver === 'new' && c.head[0] === 'Needs attention now';
   const gift = state.ver === 'new' && c.head[0] === 'Rewards waiting';
   const giftHead = `<span class="gift-wrap" aria-hidden="true"><svg class="gift-ic" viewBox="0 0 16 16"><rect class="f" x="2" y="7.9" width="12" height="7.4" rx="1.3"/><path class="r" d="M8 7.9v7.4"/><g class="lid"><path class="f" d="M8 4.7C6.9 2 4.2 1.5 4.2 3.3 4.2 4.5 6 4.7 8 4.7ZM8 4.7C9.1 2 11.8 1.5 11.8 3.3 11.8 4.5 10 4.7 8 4.7Z"/><rect class="f" x="1" y="4.6" width="14" height="3.1" rx="1"/><path class="r" d="M8 4.6v3.1"/></g></svg></span><span>${esc(c.head[0])}<span class="wdots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>`;
-  const head = `<div class="nba-h"><p class="${urgent || gift ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
+  const timed = state.ver === 'new' && TIMERS[c.id];
+  const head = `<div class="nba-h"><p class="${urgent || gift || timed ? 'has-pulse' : ''}" style="color:${HEAD[c.head[1]]}">${timed ? cdHTML(c.id) : gift ? giftHead : urgent ? `<span class="clock-wrap" aria-hidden="true"><svg class="clock" viewBox="0 0 16 16"><g class="tick"><rect class="face" x="6.3" y="0.4" width="3.4" height="1.7" rx=".6"/><path class="crown" d="M13.2 3.6l1 -1"/><circle class="face" cx="8" cy="9.2" r="6.3"/><path class="hand" d="M8 9.2V5.4"/><circle class="pin" cx="8" cy="9.2" r=".85"/></g></svg></span><span class="shim">${esc(c.head[0])}</span>` : esc(c.head[0])}</p><button class="nba-x" type="button" aria-label="Dismiss card" data-dismiss><img src="${A}icon-x.svg" alt=""></button></div>`;
   if (c.type === 'creative') {
     return `<div class="nba">${head}<div class="ac creative" style="background:linear-gradient(90deg, ${c.grad[0]}, ${c.grad[1]})">
       <div class="ctx"><p class="t1">${esc(c.t1)}</p><p class="t2">${esc(c.t2)}</p></div>
