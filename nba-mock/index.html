@@ -163,7 +163,7 @@ button { font: inherit; color: inherit; }
 /* On the tint, header tiles turn white so the nav keeps its contrast */
 .screen.tinted .tab-box { background: #fff; box-shadow: 0 1px 3px rgba(31,35,40,.06), inset 0 0 0 1px rgba(31,35,40,.05); }
 .screen.tinted .tab.on .tab-box { box-shadow: 0 1px 3px rgba(31,35,40,.08), inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
-.nba-slot.shine { padding: 16px 16px 22px; }
+.nba-slot.shine { padding: 16px 16px 0; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 .nba-slot.shine.sugg .nba { box-shadow: none; }
 /* Subtle shimmer on every filled CTA (New version) */
@@ -256,7 +256,7 @@ button { font: inherit; color: inherit; }
 .creative .t2 { line-height: 13px; }
 .creative .ctas { position: relative; z-index: 1; }
 /* Number first (New version): the number is the headline */
-.ac.creative.nf { height: 108px; padding: 13px 12px 13px 15px; gap: 14px; justify-content: flex-start; }
+.ac.creative.nf { height: auto; padding: 15px; gap: 14px; justify-content: flex-start; }
 .creative.nf .ctx { gap: 3px; }
 .nf .num { margin: 0; display: flex; align-items: baseline; gap: 5px; color: #1f2328; }
 .nf .num b { font: 800 22px/22px "Inter", sans-serif; letter-spacing: -.4px; }
@@ -265,11 +265,10 @@ button { font: inherit; color: inherit; }
 .creative.nf .glow { left: auto; right: -30px; top: -26px; }
 /* Sell (New): no outer card — the coloured box stands on its own */
 .nba:has(.nf) { background: none; border-color: transparent; box-shadow: none !important; padding-bottom: 0; }
-.nba-slot.shine:has(.nf) { padding-bottom: 0; }
 @keyframes num-flow { from { background-position: 0% 0; } to { background-position: -200% 0; } }
 /* Slow colour light drifting inside the box */
 .ac.creative.nf { background: linear-gradient(90deg, var(--g0), var(--g1)); box-shadow: none;
-  box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--g1), #1f2328 11%); padding: 12px 11px 12px 14px; }
+  box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--g1), #1f2328 11%); padding: 14px; }
 .ac.creative.nf::before { content: ""; position: absolute; inset: -40%; z-index: 0; pointer-events: none;
   background: radial-gradient(36% 44% at 30% 40%, rgba(255,255,255,.75), transparent 70%),
               radial-gradient(34% 42% at 70% 62%, color-mix(in srgb, var(--g1) 85%, #000 4%), transparent 70%);
@@ -287,12 +286,12 @@ button { font: inherit; color: inherit; }
 .nba.big .kf b { font: 800 20px/24px "Inter", sans-serif; letter-spacing: -.4px; color: #1f2328; }
 .nba.big .kf span { font: 600 11.5px/14px "Inter", sans-serif; color: #3f444b; }
 .nba.big .txt { gap: 3px; }
-.nba.big-crit .ac { padding: 18px 15px; gap: 16px; }
+.nba.big-crit .ac { padding: 15px; gap: 14px; }
+.nba.big-crit .lnk, .nba.big-crit .more { height: 36px; }
 .nba.big-crit .tile { width: 44px; height: 44px; border-radius: 12px; }
 .nba.big-crit .tile > img.glyph { width: 22px; height: 22px; }
 .nba.big-crit .kf b { font-size: 24px; line-height: 28px; color: #a80e14; }
 .nba.big-crit .btn { height: 36px; border-radius: 18px; padding: 0 16px; font-size: 13px; }
-.nba.big .ac.creative.nf { height: 125px; }
 .nba.big .nf .ctx { padding-right: 92px; }
 /* Swipe to snooze or hide */
 .sw { position: relative; --dx: 0px; touch-action: pan-y; }
@@ -516,6 +515,8 @@ button { font: inherit; color: inherit; }
 .empty { color: var(--ink-2); font-size: 13px; padding: 8px 0; }
 .foot { display: flex; align-items: center; gap: 8px; justify-content: space-between; border-top: 1px solid var(--panel-line); padding-top: 16px; }
 .step { display: flex; gap: 6px; }
+.reset { height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--panel-line); background: none; color: var(--ink); font: 500 13px "Inter", sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.reset:hover, .sq:hover { border-color: var(--ink-2); }
 .sq { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--panel-line); background: none; cursor: pointer; font-size: 16px; }
 .pos { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
@@ -599,6 +600,7 @@ button { font: inherit; color: inherit; }
       <div class="foot">
         <span class="pos" id="pos"></span>
         <div class="step">
+          <button class="reset" id="reset" type="button" aria-label="Reset the view">↺ Reset</button>
           <button class="sq" id="prev" aria-label="Previous card">←</button>
           <button class="sq" id="next" aria-label="Next card">→</button>
         </div>
@@ -1053,6 +1055,13 @@ function step(d) {
   state.id = items[(i + d + items.length) % items.length].id; state.show = true; render();
 }
 $('prev').addEventListener('click', () => step(-1));
+// Reset: back to the default version, filters, first card and card shown
+$('reset').addEventListener('click', () => {
+  Object.assign(state, { ver: 'new', cat: 'all', type: 'all', id: CARDS[0].id, show: true, layout: 'default', gone: null });
+  $('screen').scrollTop = 0;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('on', i === 0)); $('tabsRow').scrollLeft = 0;
+  render(); moveInk();
+});
 $('next').addEventListener('click', () => step(1));
 document.addEventListener('keydown', e => {
   if (e.target.closest('input, select')) return;
