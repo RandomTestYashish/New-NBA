@@ -167,8 +167,8 @@ button { font: inherit; color: inherit; }
 .screen.tinted .tabs-rule { background: rgba(var(--tone),.14); }
 .screen.tinted .statusbar { background: linear-gradient(90deg, var(--wash), var(--washR, var(--wash))); }
 /* On the tint, header tiles turn white so the nav keeps its contrast */
-.screen.tinted .tab-box { background: #fff; box-shadow: 0 1px 3px rgba(31,35,40,.06), inset 0 0 0 1px rgba(31,35,40,.05); }
-.screen.tinted .tab.on .tab-box { box-shadow: 0 1px 3px rgba(31,35,40,.08), inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
+.screen.newver .tab-box { background: linear-gradient(#fff, #f5f5f5); box-shadow: inset 0 0 0 1px #e6e9ef; }
+.screen.newver .tab.on .tab-box { box-shadow: inset 0 0 0 1px #cdd3dd, inset 0 0 0 3px #fff; }
 .nba-slot.shine { padding: 16px 16px 0; }
 .nba-slot.shine .nba { box-shadow: 0 6px 18px rgba(var(--tone),.09); }
 .nba-slot.shine.sugg .nba { box-shadow: none; }
@@ -1015,6 +1015,7 @@ function renderFilters() {
 function renderSlot() {
   const c = cards().find(x => x.id === state.id);
   $('slot').classList.toggle('shine', state.ver !== 'old');
+  $('screen').classList.toggle('newver', state.ver !== 'old');
   $('slot').classList.toggle('sugg', c.type === 'suggestion');
   $('screen').dataset.tone = c.id === 'credit-report' ? 'credit' : c.type === 'critical' ? 'critical' : c.type === 'upcoming' ? 'upcoming' : 'neutral';
   $('screen').classList.toggle('tinted', state.ver !== 'old' && c.type !== 'creative' && c.type !== 'suggestion');
