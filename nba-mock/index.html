@@ -576,7 +576,13 @@ button { font: inherit; color: inherit; }
         <div class="select"><select id="fVersion">
           <option value="new">New</option>
           <option value="old">Old</option>
-          <option value="big">New · bigger cards</option>
+        </select></div>
+      </div>
+      <div class="field" id="styleField">
+        <label for="fStyle">Card style · New</label>
+        <div class="select"><select id="fStyle">
+          <option value="new">Standard</option>
+          <option value="big">Bigger cards</option>
           <option value="concept">Concept · urgent card</option>
         </select></div>
       </div>
@@ -963,7 +969,9 @@ const catOf = id => CATS.find(c => c.id === id);
 const matches = c => (state.cat === 'all' || c.cat === state.cat) && (state.type === 'all' || c.type === state.type);
 
 function renderFilters() {
-  $('fVersion').value = state.ver;
+  $('fVersion').value = state.ver === 'old' ? 'old' : 'new';
+  $('styleField').hidden = state.ver === 'old';
+  if (state.ver !== 'old') $('fStyle').value = state.ver;
   const curCard = cards().find(c => c.id === state.id);
   $('layoutField').hidden = !(curCard && curCard.head[0] === 'Rewards waiting');
   $('fLayout').innerHTML = LAYOUTS.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
@@ -1023,6 +1031,7 @@ function render() {
 }
 
 $('fVersion').addEventListener('change', e => { state.ver = e.target.value; render(); });
+$('fStyle').addEventListener('change', e => { state.ver = e.target.value; state.show = true; state.gone = null; render(); });
 $('fCat').addEventListener('change', e => {
   state.cat = e.target.value;
   if (!cards().some(matches)) state.type = 'all';
